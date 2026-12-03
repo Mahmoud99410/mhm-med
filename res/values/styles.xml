@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F6F8</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowAnimationStyle">@style/Anim</item>
+    </style>
+    <style name="App.Pink"><item name="android:colorAccent">#E4508A</item><item name="android:colorPrimary">#E4508A</item><item name="android:colorControlActivated">#E4508A</item></style>
+    <style name="App.Violet"><item name="android:colorAccent">#7B5CE6</item><item name="android:colorPrimary">#7B5CE6</item><item name="android:colorControlActivated">#7B5CE6</item></style>
+    <style name="App.Teal"><item name="android:colorAccent">#14958C</item><item name="android:colorPrimary">#14958C</item><item name="android:colorControlActivated">#14958C</item></style>
+    <style name="App.Blue"><item name="android:colorAccent">#2F74E0</item><item name="android:colorPrimary">#2F74E0</item><item name="android:colorControlActivated">#2F74E0</item></style>
+    <style name="Dlg" parent="@android:style/Theme.Material.Light.Dialog.Alert" />
+    <style name="Dlg.Pink"><item name="android:colorAccent">#E4508A</item><item name="android:colorPrimary">#E4508A</item></style>
+    <style name="Dlg.Violet"><item name="android:colorAccent">#7B5CE6</item><item name="android:colorPrimary">#7B5CE6</item></style>
+    <style name="Dlg.Teal"><item name="android:colorAccent">#14958C</item><item name="android:colorPrimary">#14958C</item></style>
+    <style name="Dlg.Blue"><item name="android:colorAccent">#2F74E0</item><item name="android:colorPrimary">#2F74E0</item></style>
+    <style name="Anim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/close_exit</item>
+    </style>
+    <style name="AlarmTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#2A1B4F</item>
+        <item name="android:statusBarColor">#00000000</item>
+    </style>
+</resources>

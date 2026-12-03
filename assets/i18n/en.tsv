@@ -1,0 +1,826 @@
+ورقة مراجعة 	Appointment slip 
+تجربة تذكير المراجعة	Appointment reminder test
+لا تنسَ موعد المراجعة	Don't forget your appointment
+✓  حسناً، تذكّرت	✓  OK, got it
+📄  عرض ورقة المراجعة	📄  View appointment slip
+حان وقت الفيتامين	Time for your vitamin
+حان وقت الدواء	Time for your medicine
+هذه تجربة — هكذا سيظهر التنبيه	This is a test — this is how the alert will look
+✓  أخذتها	✓  I took it
+ذكّرني بعد 	Remind me in 
+ دقائق	 minutes
+🔔 و	🔔 
+تنبيه آخر	1 more alert
+ تنبيهات أخرى	 more alerts
+ بانتظارك بعد هذا	 waiting after this one
+رنّة هادئة	Calm chime
+مراجعة جديدة	New appointment
+تعديل المراجعة	Edit appointment
+🏥 عيادة أو مستشفى	🏥 Clinic or hospital
+اسم العيادة	Clinic name
+مثال: عيادة القلب	e.g. Cardiology clinic
+المستشفى أو المركز — اختياري	Hospital or center — optional
+مثال: مستشفى الملك المؤسس	e.g. King Hussein Medical Center
+تاريخ وساعة المراجعة	Appointment date and time
+🔔 التذكيرات	🔔 Reminders
+ذكّرني قبل المراجعة بـ	Remind me before the appointment by
+ساعة التذكير في كل يوم	Reminder time each day
+ذكّرني صباح يوم المراجعة	Remind me on the morning of the appointment
+الساعة	Time
+♪ تغيير	♪ Change
+مواعيد التذكير	Reminder times
+📷 صورة ورقة المراجعة — اختياري	📷 Photo of the appointment slip — optional
+ملاحظات — اختياري	Notes — optional
+مثال: إحضار التحاليل، الصيام قبل الموعد…	e.g. bring lab results, fast before the visit…
+✓  حفظ المراجعة	✓  Save appointment
+🔔 تجربة شكل التذكير	🔔 Test the reminder
+🗑  حذف المراجعة	🗑  Delete appointment
+حذف مراجعة 	Delete appointment 
+؟	?
+سيتم حذف الموعد وصورته وتذكيراته.	The appointment, its photo and reminders will be deleted.
+حذف	Delete
+إلغاء	Cancel
+بدون تذكير مسبق	No advance reminder
+يوم واحد	1 day
+يومين	2 days
+ أيام	 days
+ يوماً	 days
+نغمة التذكير: 	Reminder tone: 
+يوم المراجعة	Appointment day
+قبلها بيوم	1 day before
+قبلها بيومين	2 days before
+قبلها بـ 	 
+ • فات	 • passed
+لا توجد تذكيرات — زِد عدد الأيام أو فعّل تذكير الصباح	No reminders — add more days or turn on the morning reminder
+⚠️ هذا الموعد في الماضي	⚠️ This appointment is in the past
+صوّر ورقة المراجعة أو اخترها من المعرض	Take a photo of the slip or choose it from the gallery
+ورقة المراجعة	Appointment slip
+صورة ورقة المراجعة	Appointment slip photo
+نغمة تذكير المراجعة	Appointment reminder tone
+تم	Done
+اكتب اسم العيادة	Enter the clinic name
+✓ تم الحفظ — أول تذكير 	✓ Saved — first reminder 
+✓ تم الحفظ	✓ Saved
+المراجعات	Appointments
+تذكير قبل المراجعة بأيام وصباح يومها	Reminders days before and on the morning of the visit
+مراجعة قادمة واحدة	1 upcoming appointment
+ مراجعات قادمة	 upcoming appointments
+لا توجد مراجعات	No appointments
+أضف موعد مراجعة العيادة أو المستشفى،\nوسنذكّرك قبلها بأيام وصباح يوم الموعد.	Add a clinic or hospital appointment,\nand we'll remind you days before and on the morning of the visit.
+    مراجعات سابقة	    Past appointments
+انتهت	Done
+🔔 التذكير القادم: 	🔔 Next reminder: 
+🔔 لا توجد تذكيرات متبقية	🔔 No reminders left
+📄 عرض ورقة المراجعة	📄 View appointment slip
+📷 إضافة صورة الورقة	📷 Add slip photo
+قبلها 	
+بيوم	1 day before
+بيومين	2 days before
+بـ 	
+ الساعة 	 at 
+صباح الموعد 	Morning of the visit 
+بدون تذكير	No reminder
+لم يتم اختيار مكان حفظ النسخة الاحتياطية	No backup location has been chosen
+تعذّر الحفظ في Google Drive — أعد اختيار الملف من الإعدادات. 	Couldn't save to Google Drive — choose the file again in Settings. 
+تعذّر الحفظ في مجلد الهاتف — أعد اختيار المجلد.	Couldn't save to the phone folder — choose the folder again.
+تعذّر قراءة الملف — تأكد أنه نسخة احتياطية من تطبيق MHM	Couldn't read the file — make sure it is an MHM backup
+هذا الملف ليس نسخة احتياطية من تطبيق MHM	This file is not an MHM backup
+تعذّرت الاستعادة: الملف تالف	Restore failed: the file is damaged
+☁️ لم يتم النسخ الاحتياطي	☁️ Backup failed
+متوقف	Off
+يومياً	Daily
+أسبوعياً	Weekly
+كل أسبوعين	Every 2 weeks
+شهرياً	Monthly
+حبة	tablet
+فيتامين جديد	New vitamin
+دواء جديد	New medicine
+تعديل الفيتامين	Edit vitamin
+تعديل الدواء	Edit medicine
+🌿 فيتامينات ومكمّلات	🌿 Vitamins & supplements
+💊 كل دواء له مواعيده ونغمته ومخزونه	💊 Every medicine has its own times, tone and stock
+اسم الفيتامين	Vitamin name
+اسم الدواء (الاسم التجاري)	Medicine name (brand name)
+مثال: فيتامين د	e.g. Vitamin D
+مثال: بنادول	e.g. Panadol
+الاسم العلمي — اختياري	Generic (scientific) name — optional
+مثال: Paracetamol	e.g. Paracetamol
+📷 صورة علبة الدواء — اختياري (تسهّل التعرّف عليه)	📷 Photo of the medicine box — optional (makes it easy to recognise)
+صوّر العلبة وسيحاول التطبيق قراءة اسم الدواء منها لتختاره بلمسة.	Take a photo of the box and the app will try to read the medicine name so you can pick it with one tap.
+العيار / التركيز — اختياري	Strength / concentration — optional
+مثال: 500 ملغ	e.g. 500 mg
+الشكل	Form
+الكمية في كل جرعة	Amount per dose
+تعليمات — اختياري	Instructions — optional
+مثال: بعد الأكل مع كوب ماء	e.g. after meals with a glass of water
+لون الحبة أو الكبسولة	Pill or capsule colour
+كبسولة بلونين	Two-colour capsule
+تفعيل التذكير بالمواعيد	Enable time reminders
+طريقة التذكير	Reminder type
+كل عدة ساعات	Every few hours
+مرة يومياً	Once a day
+أسبوعي / شهري	Weekly / monthly
+التنبيه كل	Remind every
+ ساعة    	 h    
+ دقيقة	 min
+عدد مرات التنبيه خلال اليوم (بعد الجرعة الأولى)	Number of alerts during the day (after the first dose)
+وقت الجرعة الأولى	First dose time
+ضبط المواعيد حسب وقت أخذ الجرعة	Re-time the schedule from when a dose is actually taken
+ساعة الجرعة اليومية	Daily dose time
+يؤخذ	Taken
+أيام	days
+أسابيع	weeks
+أشهر	months
+تاريخ الجرعة الأولى (أو آخر جرعة أخذتها)	Date of the first dose (or the last dose you took)
+😌 أيام الاستراحة من الدواء كل أسبوع — اختياري	😌 Weekly rest days from the medicine — optional
+في أيام الاستراحة لا يرن التذكير اليومي ولا يُخصم شيء من المخزون.	On rest days the daily reminder won't ring and nothing is deducted from the stock.
+📦 تتبّع الكمية والتنبيه قبل النفاد	📦 Track the quantity and alert before running out
+الكمية المتوفرة الآن	Quantity available now
+الكمية الشهرية (عند التجديد)	Monthly quantity (on refill)
+كم تأخذ في اليوم؟ (العدد الكلي)	How many do you take per day? (total)
+نبّهني قبل النفاد بـ	Alert me before running out by
+🗓 تذكير بموعد إحضار الدواء	🗓 Reminder to pick up the medicine
+يذكّرك قبل موعد شراء الدواء أو استلامه من الصيدلية — حتى لو لم يكن الدواء موجوداً عندك الآن.	Reminds you before you need to buy the medicine or collect it from the pharmacy — even if you don't have it at home now.
+موعد الإحضار القادم	Next pick-up date
+يتكرر	Repeats
+مرة واحدة	Once
+كل شهر	Every month
+كل شهرين	Every 2 months
+كل 3 أشهر	Every 3 months
+ذكّرني قبله بـ	Remind me before by
+🔔 نغمة التنبيه	🔔 Alert tone
+تشغيل النغمة	Play the tone
+اهتزاز	Vibrate
+✓  حفظ	✓  Save
+🗑  حذف 	🗑  Delete 
+الفيتامين	vitamin
+الدواء	medicine
+حذف 	Delete 
+سيتم حذفه وإلغاء جميع تنبيهاته.	It will be deleted and all its alerts cancelled.
+⏱ الآن — عند الحفظ	⏱ Now — when saved
+⏱ اليوم 	⏱ Today 
+   (اضغط للتغيير)	   (tap to change)
+شهر	month
+شهران	2 months
+شهراً	months
+أسبوع	week
+أسبوعان	2 weeks
+أسبوعاً	weeks
+يوم	day
+يومان	2 days
+يوماً	days
+نغمة المنبّه الافتراضية	Default alarm tone
+في نفس اليوم	On the same day
+🔔 سنذكّرك ابتداءً من 	🔔 We'll remind you from 
+ حتى تضغط «أحضرته»	 until you tap “Picked up”
+، ثم يتجدد الموعد تلقائياً 	, then the date renews automatically 
+أدخل الكمية المتوفرة لحساب موعد النفاد تلقائياً	Enter the quantity you have to calculate the run-out date automatically
+أدخل كم تأخذ في اليوم	Enter how many you take per day
+ تكفي 	 last 
+ — حتى 	 — until 
+\n🔔 سننبّهك ابتداءً من 	\n🔔 We'll alert you from 
+\n😌 أيام الاستراحة لا تُحتسب	\n😌 Rest days are not counted
+التذكير بالمواعيد متوقف — سيُحفظ 	Time reminders are off — the 
+ مع متابعة المخزون فقط.	 will be saved with stock tracking only.
+\nالتذكير القادم: 	\nNext reminder: 
+\nثم: 	\nThen: 
+، 	, 
+🔔 كل يوم الساعة 	🔔 Every day at 
+ ما عدا 	 except 
+\nأول تذكير: 	\nFirst reminder: 
+⚠️ اختر مدة التكرار (دقيقة على الأقل).	⚠️ Choose the repeat interval (at least one minute).
+التذكير يعمل الآن. عند الحفظ يُعاد حساب الموعد القادم من آخر جرعة (	The reminder is running. When saved, the next time is recalculated from the last dose (
+الجرعة الأولى الآن	First dose now
+الجرعة الأولى 	First dose 
+، ثم يرنّ 	, then it rings 
+ — كل 	 — every 
+.\nأول تنبيه: 	.\nFirst alert: 
+   •   آخر تنبيه: 	   •   Last alert: 
+متى أخذت (أو ستأخذ) الجرعة الأولى؟	When did (or will) you take the first dose?
+الآن	Now
+📱  نغمات الهاتف…	📱  Phone ringtones…
+📁  ملف صوتي من جهازك…	📁  Audio file from your phone…
+اختر نغمة 	Choose a tone for 
+تعذّر فتح نغمات الهاتف	Couldn't open the phone ringtones
+تعذّر فتح الملفات	Couldn't open files
+تعذّر تشغيل هذه النغمة	Couldn't play this tone
+اكتب الاسم	Enter the name
+اختر مدة التكرار أولاً	Choose the repeat interval first
+ — التنبيه القادم 	 — next alert 
+صورة الدواء	Medicine photo
+📷 تصوير من جديد	📷 Retake photo
+🗑 حذف الصورة	🗑 Delete photo
+صورة علبة الدواء	Medicine box photo
+🔍 جارٍ قراءة اسم الدواء من الصورة…	🔍 Reading the medicine name from the photo…
+لم نتمكن من قراءة الاسم — اكتبه يدوياً.	Couldn't read the name — type it manually.
+اضغط على الاسم لاستخدامه:	Tap a name to use it:
+استخدامه كاسم تجاري	Use as brand name
+استخدامه كاسم علمي	Use as generic name
+تعذّرت قراءة الصورة — اكتب الاسم يدوياً.	Couldn't read the photo — type the name manually.
+كبسولة	capsule
+حقنة	injection
+ملعقة	spoon
+قطرة	drop
+ملل	ml
+كيس	sachet
+بخة	puff
+30 د	30 min
+1 س	1 h
+2 س	2 h
+3 س	3 h
+4 س	4 h
+6 س	6 h
+8 س	8 h
+12 س	12 h
+📷  التصوير بالكاميرا	📷  Take a photo
+🖼  اختيار صورة من المعرض	🖼  Choose a photo from the gallery
+📄  اختيار ملف PDF	📄  Choose a PDF file
+لا يوجد تطبيق مناسب على الهاتف	No suitable app on the phone
+تعذّر حفظ الملف، حاول مرة أخرى	Couldn't save the file, please try again
+تعذّر حفظ بعض الملفات	Couldn't save some files
+اختر ملفاً	Choose a file
+مشاركة	Share
+لا يوجد تطبيق لعرض ملفات PDF على الهاتف	No app on the phone can open PDF files
+تقرير طبي	Medical report
+تحليل مخبري	Lab test
+أشعة	X-ray / imaging
+وصفة طبية	Prescription
+تقرير خروج	Discharge report
+أخرى	Other
+ملفاتي الطبية	My medical files
+التأمين الصحي • 	Health insurance • 
+ تقرير	 report(s)
+🪪  بطاقة التأمين الصحي	🪪  Health insurance card
+تُحفظ الصور داخل هاتفك فقط، وتدخل في النسخة الاحتياطية.	Photos are kept on your phone only and included in the backup.
+الوجه الأمامي	Front side
+الوجه الخلفي	Back side
+شركة التأمين: —	Insurer: —
+رقم البطاقة: —	Card number: —
+✎ تعديل	✎ Edit
+    التقارير الطبية	    Medical reports
+لا توجد تقارير بعد	No reports yet
+احفظ تقاريرك الطبية والتحاليل والأشعة والوصفات\nبالتصوير أو من ملف PDF.	Keep your medical reports, lab tests, scans and prescriptions\nas photos or PDF files.
+إضافة صورة	Add photo
+التأمين الصحي — 	Health insurance — 
+صورة بطاقة التأمين — 	Insurance card photo — 
+شركة التأمين	Insurance company
+مثال: الشركة الأردنية للتأمين	e.g. Jordan Insurance Company
+رقم البطاقة / الرقم التأميني	Card / membership number
+بيانات التأمين	Insurance details
+حفظ	Save
+ صفحة	 page
+ صفحات	 pages
+ نتيجة محفوظة	 saved result(s)
+صورة بطاقة التأمين	Insurance card photo
+✓ تم حفظ صورة البطاقة	✓ Card photo saved
+نقص في الوزن	Underweight
+وزن صحي	Healthy weight
+زيادة في الوزن	Overweight
+سمنة	Obesity
+طبيعي	Normal
+منخفض قليلاً	Slightly low
+منخفض — راجع الطبيب	Low — see your doctor
+بطيء	Slow
+سريع	Fast
+مرتفع قليلاً	Elevated
+ارتفاع درجة 1	Stage 1 hypertension
+ارتفاع درجة 2	Stage 2 hypertension
+مرتفع جداً — راجع الطبيب	Very high — see your doctor
+صحتي	My health
+ قراءة وزن • 	 weight readings • 
+ قراءة ضغط	 BP readings
+صورتك الشخصية	Your profile photo
+ملفي	My profile
+أنثى	Female
+ذكر	Male
+ • الطول 	 • Height 
+ سم	 cm
+ • أضف طولك	 • Add your height
+الوزن المثالي	Ideal weight
+ كغ	 kg
+المدى الصحي	Healthy range
+مؤشر الكتلة	BMI
+🎯 وزنك قريب جداً من الوزن المثالي — أحسنت!	🎯 Your weight is very close to your ideal weight — well done!
+وزنك أعلى من المثالي بـ 	Your weight is above ideal by 
+ (لكنه ضمن المدى الصحي)	 (but within the healthy range)
+وزنك أقل من المثالي بـ 	Your weight is below ideal by 
+⚖️  الوزن	⚖️  Weight
+لا توجد قراءات بعد — أضف وزنك الأول.	No readings yet — add your first weight.
+＝ ثابت	＝ Stable
+آخر قراءة: 	Last reading: 
+\nالقراءة السابقة: 	\nPrevious reading: 
+ كغ (	 kg (
+السجل	History
+عرض أقل	Show less
+عرض كل السجل (	Show full history (
+🩺  ضغط الدم	🩺  Blood pressure
+📄 تصدير تقرير PDF للطبيب (بالإنجليزية)	📄 Export PDF report for the doctor (English)
+لا توجد قراءات بعد — سجّل قراءة الضغط الأولى.	No readings yet — record your first blood pressure reading.
+ ملم زئبق	 mmHg
+❤️ النبض	❤️ Pulse
+🫁 الأكسجين	🫁 Oxygen
+ • الساعة 	 • at 
+🧹 الحذف التلقائي مفعّل: يُحتفظ بقراءات آخر 	🧹 Auto-delete is on: only the last 
+ فقط (من الإعدادات)	 of readings are kept (in Settings)
+💡 يمكنك تفعيل الحذف التلقائي للقراءات القديمة من الإعدادات	💡 You can turn on auto-delete of old readings in Settings
+● الانقباضي   	● Systolic   
+● الانبساطي	● Diastolic
+حذف هذه القراءة؟	Delete this reading?
+تسجيل قراءة جديدة	Record a new reading
+🩺  ضغط الدم والنبض والأكسجين	🩺  Blood pressure, pulse & oxygen
+ كغ — 	 kg — 
+الوزن (كغ)	Weight (kg)
+مثال: 76.5	e.g. 76.5
+التاريخ والوقت	Date and time
+⚖️ تسجيل الوزن	⚖️ Record weight
+أدخل وزناً صحيحاً	Enter a valid weight
+✓ تم حفظ الوزن 	✓ Weight saved 
+الانقباضي (العالي)	Systolic (upper)
+الانبساطي (الواطي)	Diastolic (lower)
+النبض — اختياري	Pulse — optional
+الأكسجين % — اختياري	Oxygen % — optional
+التاريخ والساعة	Date and time
+🩺 تسجيل قراءة الضغط	🩺 Record blood pressure
+أدخل قراءة ضغط صحيحة (الانقباضي أكبر من الانبساطي)	Enter a valid reading (systolic higher than diastolic)
+✓ تم الحفظ: 	✓ Saved: 
+لا توجد قراءات	No readings
+عدد القراءات المحفوظة: 	Saved readings: 
+عدد القراءات	Number of readings
+آخر قراءات	Latest readings
+أقدم من أيام	Older than (days)
+الكل	All
+عدد القراءات الأخيرة التي ستُحذف	How many of the latest readings to delete
+احذف القراءات الأقدم من (يوم)	Delete readings older than (days)
+سيتم حذف كل القراءات	All readings will be deleted
+🧹 حذف قراءات الوزن	🧹 Delete weight readings
+🧹 حذف قراءات الضغط	🧹 Delete BP readings
+تم حذف 	Deleted 
+ قراءة	 reading(s)
+من تاريخ	From
+إلى تاريخ	To
+📊 عدد القراءات في هذه الفترة: 	📊 Readings in this period: 
+إضافة بيانات المريض (الاسم، الطول، الوزن، فصيلة الدم)	Add patient details (name, height, weight, blood group)
+إضافة قائمة الأدوية (الاسم التجاري والعلمي والعيار)	Add medication list (brand, generic name and strength)
+إضافة آخر نتائج التحاليل	Add latest lab results
+📄 تقرير الضغط PDF	📄 Blood pressure PDF report
+↗ مشاركة	↗ Share
+💾 حفظ في الهاتف	💾 Save to phone
+تعذّر فتح شاشة الحفظ	Couldn't open the save screen
+تعذّر إنشاء ملف PDF	Couldn't create the PDF file
+✓ تم حفظ التقرير في الهاتف	✓ Report saved to the phone
+تعذّر حفظ الملف	Couldn't save the file
+نص	Text
+ ملفات	 files
+قراءة التحاليل	Read lab results
+لا توجد صفحات في هذا التقرير	This report has no pages
+أضف صورة أو ملف PDF للتقرير أولاً.	Add a photo or PDF to the report first.
+جارٍ قراءة التحاليل على هاتفك…	Reading the lab results on your phone…
+قد يستغرق ذلك من ثوانٍ إلى دقيقة حسب عدد الصفحات	This can take from seconds to a minute depending on the number of pages
+🔒 القراءة تتم داخل الهاتف ولا يُرسل أي شيء للإنترنت	🔒 Reading happens on the phone — nothing is sent to the internet
+ من 	 of 
+الملف	File
+تعذّرت قراءة الملف	Couldn't read the file
+قد تكون الصورة غير واضحة. جرّب صورة أوضح بإضاءة جيدة، أو أدخل النتائج يدوياً.	The photo may be unclear. Try a sharper photo in good light, or enter the results manually.
+✍️ إدخال النتائج يدوياً	✍️ Enter results manually
+لم يتم التعرف على فحوصات معروفة	No known tests were recognised
+ فحص	 test
+ فحوصات	 tests
+ فحصاً	 tests
+ تحاليل بتواريخ مختلفة — كل تحليل يُحفظ بتاريخه، وتتم مقارنة الأحدث بالأقدم تلقائياً.	 analyses with different dates — each is saved with its own date and newer ones are compared with older ones automatically.
+راجع القيم وصحّح أي رقم قبل الحفظ — القراءة الآلية قد تخطئ أحياناً.	Check the values and correct any number before saving — automatic reading can make mistakes.
+ من الملفات	 of the files
+🩸 فصيلة الدم: 	🩸 Blood group: 
+ — حفظها في ملفي	 — save it to my profile
+الحالية: 	Current: 
+✓  حفظ النتائج في ملفي الصحي	✓  Save results to my health file
+عرض النص المقروء من التقرير	Show the text read from the report
+النص المقروء	Text read
+إغلاق	Close
+ℹ️ المقارنات في التطبيق مساعدة للمتابعة فقط وليست تشخيصاً طبياً — راجع طبيبك دائماً.	ℹ️ Comparisons in the app are for follow-up only and are not a medical diagnosis — always consult your doctor.
+🧪 النتائج	🧪 Results
+تاريخ التحليل (تم استخراجه من التقرير)	Test date (taken from the report)
+تاريخ التحليل (لم يُعثر عليه — اختره)	Test date (not found — choose it)
+لم يتم التعرف على فحوصات في هذا الملف — يمكنك إضافتها يدوياً.	No tests were recognised in this file — you can add them manually.
+＋ إضافة فحص يدوياً	＋ Add a test manually
+الطبيعي: 	Normal: 
+السابق 	Previous 
+لا توجد نتائج محددة للحفظ	No results selected to save
+ نتيجة في ملفك الصحي	 result(s) to your health file
+السكري	Diabetes
+الدهون	Lipids
+الكلى	Kidneys
+الكبد	Liver
+صورة الدم	Blood count (CBC)
+الحديد	Iron
+الفيتامينات	Vitamins
+الغدة الدرقية	Thyroid
+الأملاح والمعادن	Electrolytes & minerals
+القلب	Heart
+الهرمونات	Hormones
+الالتهاب والمناعة	Inflammation & immunity
+تخثر الدم	Coagulation
+البنكرياس	Pancreas
+دلالات الأورام	Tumour markers
+🩺 معلوماتي الطبية	🩺 My medical info
+🩸 فصيلة الدم	🩸 Blood group
+اضغط للتحديد	Tap to set
+لا توجد قراءة	No reading
+💪 قوة الدم (Hb)	💪 Hemoglobin (Hb)
+آخر قراءة للهيموغلوبين: 	Last hemoglobin reading: 
+🧪 التحاليل الطبية	🧪 Lab tests
+📷  قراءة تحليل من صورة أو PDF	📷  Read a lab test from a photo or PDF
+قراءة تحاليل جديدة — يمكنك اختيار عدة صور أو ملفات PDF	Read new lab tests — you can choose several photos or PDF files
+صوّر ورقة التحليل أو اختر ملف PDF، وسيقرأ التطبيق الفحوصات وتاريخها تلقائياً، ثم يقارنها بالتحاليل السابقة (مثل الكرياتينين، قوة الدم، السكر التراكمي، فيتامين د…).	Take a photo of the lab report or choose a PDF, and the app will read the tests and their date automatically, then compare them with your previous tests (e.g. creatinine, hemoglobin, HbA1c, vitamin D…).
+💡 الخلاصة الذكية	💡 Smart summary
+🔻 أسوأ من قبل — 	🔻 Worse than before — 
+✅ تحسّن — 	✅ Improved — 
+مقارنة آلية للمتابعة وليست تشخيصاً — ناقش النتائج مع طبيبك.	Automatic comparison for follow-up, not a diagnosis — discuss the results with your doctor.
+📊 مقارنة القديم بالجديد	📊 Old vs new
+عرض كل المقارنات	Show all comparisons
+🧾 آخر النتائج	🧾 Latest results
+نفس اليوم	same day
+خلال 	in 
+خلال شهر	in a month
+خلال شهرين	in 2 months
+ أشهر	 months
+ • الطبيعي 	 • normal 
+السابق	Previous
+الحالي	Current
+التغيّر: 	Change: 
+ضمن الطبيعي	Within normal range
+تحسّن	Better
+أسوأ	Worse
+مستقر	Stable
+منذ أول تحليل	Since the first test
+قراءات	readings
+📊 مقارنة التحاليل	📊 Lab comparisons
+حذف هذه النتيجة؟	Delete this result?
+اضغط مطولاً على نتيجة لحذفها	Long-press a result to delete it
+＋ نتيجة جديدة	＋ New result
+🔍 ابحث: فيتامين، B12، Ferritin، سكر…	🔍 Search: vitamin, B12, ferritin, glucose…
+➕ فحص آخر غير موجود في القائمة…	➕ Another test not in the list…
+اسم الفحص	Test name
+التالي	Next
+اختر الفحص	Choose the test
+القيمة	Value
+الوحدة	Unit
+مثال: mg/dL	e.g. mg/dL
+التاريخ	Date
+أدخل قيمة صحيحة	Enter a valid value
+＋  إضافة دواء	＋  Add medicine
+＋  إضافة فيتامين آخر	＋  Add another vitamin
+＋  تسجيل قراءة	＋  Record a reading
+＋  إضافة مراجعة	＋  Add appointment
+＋  إضافة تقرير طبي	＋  Add medical report
+طابت ليلتك	Good night
+صباح الخير	Good morning
+مساء الخير	Good evening
+أضف دواءك الأول	Add your first medicine
+لا توجد جرعات قادمة	No upcoming doses
+سنذكّرك في الوقت المحدد بنغمة خاصة لكل دواء	We'll remind you on time with a special tone for each medicine
+الجرعة القادمة • 	Next dose • 
+عرض البطاقة	Show card
+جرعات اليوم	Today's doses
+فائتة اليوم	Missed today
+قيد التذكير	Active reminders
+⚠️ أدوية قاربت على النفاد	⚠️ Medicines running low
+المتبقي 	Left: 
+ينفد اليوم	Runs out today
+يكفي 	Lasts 
+↻ تجديد	↻ Refill
+المراجعة القادمة • 	Next appointment • 
+    صحتي	    My health
+الوزن	Weight
+الضغط	Blood pressure
+اضغط على المربع لإضافة قراءة جديدة	Tap a tile to add a new reading
+أدويتي وفيتاميناتي	My medicines & vitamins
+ دواء • 	 medicines • 
+ فيتامين	 vitamins
+💊 الأدوية	💊 Medicines
+🌿 الفيتامينات	🌿 Vitamins
+لا توجد أدوية بعد	No medicines yet
+أضف دواءك وحدد موعده وكميته،\nوسنذكّرك بالجرعة وقبل نفاد الدواء.	Add your medicine with its time and quantity,\nand we'll remind you of each dose and before it runs out.
+    فيتاميناتي	    My vitamins
+    الفيتامينات الرئيسية	    Main vitamins
+فعّل التذكير لما تحتاجه. الجرعات المقترحة أمثلة شائعة — اتبع إرشادات طبيبك أو الصيدلي.	Turn on reminders for what you need. Suggested doses are common examples — follow your doctor's or pharmacist's advice.
+✓ تم تفعيل 	✓ Enabled 
+ — التذكير 	 — reminder 
+. اضغط عليه للتعديل	. Tap it to edit
+تم إيقاف تذكير 	Reminder stopped for 
+⚠️ لكي يظهر التنبيه بملء الشاشة	⚠️ To show the alarm full-screen
+إخفاء	Hide
+فعّل هذه الأذونات مرة واحدة فقط:	Turn on these permissions just once:
+السماح بالإشعارات	Allow notifications
+المنبهات الدقيقة	Exact alarms
+الظهور فوق التطبيقات (لفتح شاشة التنبيه كاملة)	Display over other apps (to open the full alarm screen)
+التنبيه بملء الشاشة على شاشة القفل	Full-screen alarm on the lock screen
+استثناء التطبيق من توفير البطارية	Exclude the app from battery saving
+شاومي: «النوافذ المنبثقة في الخلفية» و«التشغيل التلقائي»	Xiaomi: “Background pop-ups” and “Autostart”
+تفعيل	Enable
+✓ تم حفظ صورتك الشخصية	✓ Profile photo saved
+الرئيسية	Home
+أدويتي	Medicines
+ملفاتي	Files
+😌 أيام الاستراحة: 	😌 Rest days: 
+ — اليوم استراحة	 — rest day today
+المتبقي: 	Left: 
+حدّد عدد الحبات اليومية لحساب موعد النفاد	Set the number of pills per day to calculate the run-out date
+ينفد اليوم — جدّد الدواء	Runs out today — refill the medicine
+ (حتى 	 (until 
+ — اقترب موعد التجديد	 — refill soon
+تأخّر 	Overdue by 
+اليوم	Today
+بعد 	In 
+🗓 موعد إحضار الدواء: 	🗓 Medicine pick-up date: 
+ • يتكرر	 • repeats
+✓ أحضرته	✓ Picked up
+✓ الموعد القادم 	✓ Next date 
+✓ تم	✓ Done
+المتبقي الآن: 	Left now: 
+الكمية التي أحضرتها	Quantity you got
+إضافتها إلى المتبقي	Add it to what's left
+↻ تجديد 	↻ Refill 
+تجديد	Refill
+✓ تم التجديد — المتبقي 	✓ Refilled — left 
+ ويكفي 	 and lasts 
+▶  بدء التذكير	▶  Start reminders
+↻  بدء يوم جديد	↻  Start a new day
+✓  أُخذت اليوم	✓  Taken today
+✓  أُخذت الجرعة	✓  Dose taken
+تم تسجيل الجرعة. الموعد القادم 	Dose recorded. Next time 
+✓  أخذتها (يرن الآن)	✓  I took it (ringing now)
+✓  أخذت جرعة 	✓  I took the dose of 
+✓  أخذتها الآن	✓  I took it now
+أحسنت يا 	Well done, 
+الجرعة التالية 	Next dose 
+اكتملت جرعات اليوم	Today's doses are complete
+✓ تم التشغيل — التنبيه 	✓ Started — alert 
+بدء تذكير 	Start reminders for 
+متى الجرعة الأولى؟ سيُحسب كل تنبيه بعدها كل 	When is the first dose? Each alert after it will be every 
+أخذتها الآن	I took it now
+اختيار وقت…	Choose a time…
+✓ تم التشغيل — التنبيه القادم 	✓ Started — next alert 
+كل مواعيد اليوم مرّت — اختر وقتاً أحدث	All of today's times have passed — choose a later time
+إيقاف تذكير 	Stop reminders for 
+سيبقى محفوظاً ويمكنك تشغيله لاحقاً. حساب المخزون يستمر.	It stays saved and you can start it later. Stock tracking continues.
+إيقاف	Stop
+🔔 يرن الآن	🔔 Ringing now
+✓ مكتمل	✓ Complete
+😌 استراحة	😌 Rest day
+● نشط	● Active
+التذكير متوقف	Reminders stopped
+اضغط «بدء التذكير» للتشغيل	Tap “Start reminders” to turn on
+أحسنت!	Well done!
+اكتمل اليوم	Day complete
+أُخذت 	Taken 
+ جرعات	 doses
+الجرعة القادمة بعد	Next dose in
+الجرعة اليومية بعد	Daily dose in
+الجرعة الأولى بعد	First dose in
+الجرعة التالية بعد	Next dose in
+آخر الجرعات	Recent doses
+لم تُسجَّل جرعات بعد	No doses recorded yet
+لم تُؤكَّد	Not confirmed
+بانتظارك	Waiting
+القادمة • 	Upcoming • 
+جدول اليوم	Today's schedule
+أُخذت	Taken
+الجرعة الأولى	First dose
+التنبيه 	Alert 
+التالية	Next
+المواعيد القادمة تتحرك تلقائياً حسب وقت أخذك للجرعة.	Upcoming times shift automatically based on when you take each dose.
+🕒 أخذتها في وقت آخر…	🕒 I took it at another time…
+🔔 تجربة النغمة	🔔 Test the tone
+✓ تم تعديل المواعيد — الجرعة التالية 	✓ Times updated — next dose 
+✓ تم التعديل	✓ Updated
+متى أخذت آخر جرعة من 	When did you take the last dose of 
+تعذّر بدء القراءة	Couldn't start reading
+تجهيز محرك القراءة…	Preparing the reader…
+ بالصور…	 using OCR…
+جارٍ القراءة…	Reading…
+ملفي الشخصي	My profile
+أهلاً بك في MHM	Welcome to MHM
+عدّل بياناتك في أي وقت	Edit your details any time
+رفيقك اليومي للدواء والفيتامينات والصحة	Your daily companion for medicines, vitamins and health
+ما اسمك؟	What's your name?
+مثال: محمود	e.g. Mahmoud
+الجنس	Sex
+سيتغير لون التطبيق حسب اختيارك — ويمكنك تغييره لاحقاً من الإعدادات	The app colour follows your choice — you can change it later in Settings
+لون التطبيق: 	App colour: 
+ — يمكنك تغييره من الإعدادات	 — you can change it in Settings
+طولك (سم)	Your height (cm)
+مثال: 172	e.g. 172
+وزنك الحالي (كغ) — اختياري	Your current weight (kg) — optional
+مثال: 78	e.g. 78
+💡 أدخل طولك لنحسب وزنك المثالي	💡 Enter your height to calculate your ideal weight
+💡 الوزن المثالي لطولك ≈ 	💡 Ideal weight for your height ≈ 
+ كغ\nالمدى الصحي: 	 kg\nHealthy range: 
+\nمؤشر كتلة الجسم: 	\nBody mass index: 
+☁️ لديك نسخة احتياطية؟ استعادة بياناتك	☁️ Have a backup? Restore your data
+اكتب اسمك	Enter your name
+اختر الجنس	Choose your sex
+طول غير صحيح	Invalid height
+جارٍ الاستعادة…	Restoring…
+✓ تمت استعادة بياناتك	✓ Your data has been restored
+وردي	Pink
+بنفسجي	Violet
+فيروزي	Teal
+أزرق	Blue
+تعذّر فتح الصورة	Couldn't open the photo
+↗  مشاركة	↗  Share
+📷  استبدال	📷  Replace
+🗑  حذف	🗑  Delete
+حذف الصورة؟	Delete the photo?
+قرّب بإصبعين أو اضغط مرتين للتكبير	Pinch or double-tap to zoom
+تقرير طبي جديد	New medical report
+التقرير الطبي	Medical report
+📋 تقارير • تحاليل • أشعة • وصفات	📋 Reports • lab tests • scans • prescriptions
+عنوان التقرير	Report title
+مثال: تحليل دم شامل	e.g. Complete blood test
+النوع	Type
+الطبيب أو المستشفى أو المختبر — اختياري	Doctor, hospital or lab — optional
+مثال: نتيجة فيتامين د منخفضة…	e.g. low vitamin D result…
+📎 الصفحات والملفات	📎 Pages and files
+صوّر كل صفحة، أو اختر عدة صور أو ملفات PDF معاً.	Take a photo of each page, or choose several photos or PDF files at once.
+＋ إضافة صفحة / ملف	＋ Add page / file
+إضافة إلى التقرير	Add to report
+🔍 قراءة نتائج التحاليل من هذا التقرير وحفظها	🔍 Read the lab results in this report and save them
+أضف صورة أو ملف PDF أولاً	Add a photo or PDF first
+🧪 تم حفظ 	🧪 Saved 
+ نتيجة من هذا التقرير في ملفك الصحي	 result(s) from this report in your health file
+✓  حفظ التقرير	✓  Save report
+🗑  حذف التقرير	🗑  Delete report
+حذف التقرير؟	Delete the report?
+سيتم حذف التقرير وكل صفحاته.	The report and all its pages will be deleted.
+لا توجد صفحات بعد.	No pages yet.
+اضغط على الصفحة لعرضها، واضغط مطولاً لحذفها.	Tap a page to view it, long-press to delete it.
+التقرير	Report
+ — صفحة 	 — page 
+حذف الصفحة 	Delete page 
+استبدال الصفحة	Replace page
+✓ تم حفظ التقرير	✓ Report saved
+🔔 تجربة: 	🔔 Test: 
+تذكير بمراجعة: 	Appointment reminder: 
+حان وقت 	Time for your 
+هكذا سيبدو التنبيه	This is how the alert will look
+ • و	 • and
+ تنبيه آخر	 more alert
+✓ حسناً	✓ OK
+✓ أخذتها	✓ I took it
+جرعة اليوم • 	Today's dose • 
+ • تذكير مؤجل	 • snoozed reminder
+تنبيه الدواء والمراجعة	Medicine & appointment alarms
+التنبيه الرئيسي بملء الشاشة	Main full-screen alarm
+تنبيه احتياطي	Backup alert
+جرعات لم تُؤكَّد	Unconfirmed doses
+تذكيرات المراجعات	Appointment reminders
+اقتراب نفاد الدواء	Medicine running low
+تنبيه قبل نفاد الدواء بعدد الأيام الذي تحدده	Alert before a medicine runs out, by the number of days you choose
+النسخ الاحتياطي	Backup
+🏥 تذكير بمراجعة: 	🏥 Appointment reminder: 
+حان وقت: 	Time for: 
+هل أخذت 	Did you take 
+لم يتم تأكيد الجرعة. افتح التطبيق واضغط «أخذتها» لضبط المواعيد.	The dose wasn't confirmed. Open the app and tap “I took it” to keep the schedule right.
+🏥 مراجعة 	🏥 Appointment 
+تأخّر موعده 	Overdue by 
+موعده اليوم	Today
+موعده بعد 	In 
+تذكير بإحضار 	Pick-up reminder: 
+ فقط	 only
+ — جدّد الدواء قبل 	 — refill the medicine before 
+الإعدادات	Settings
+الصورة الشخصية	Profile photo
+📷 تغيير الصورة	📷 Change photo
+ سم • الوزن المثالي ≈ 	 cm • ideal weight ≈ 
+تعديل	Edit
+🎨 المظهر	🎨 Appearance
+لون التطبيق	App colour
+الوضع	Mode
+📱 حسب الهاتف	📱 Follow phone
+☀️ فاتح	☀️ Light
+🌙 داكن	🌙 Dark
+☁️ النسخ الاحتياطي على Google Drive	☁️ Backup to Google Drive
+يحفظ الأدوية والفيتامينات والكميات والمراجعات وقراءات الوزن والضغط والتقارير والصور في ملف واحد.	Saves medicines, vitamins, quantities, appointments, weight & BP readings, reports and photos in one file.
+ملف النسخة الاحتياطية	Backup file
+لم يتم اختيار مكان الحفظ بعد	No backup location chosen yet
+آخر نسخة: 	Last backup: 
+لم تُؤخذ نسخة بعد	No backup yet
+تغيير مكان الحفظ	Change location
+📁 اختيار مكان الحفظ (Google Drive)	📁 Choose backup location (Google Drive)
+حفظ في Google Drive	Save to Google Drive
+في الشاشة التالية افتح القائمة ☰ واختر «Drive»، ثم اختر المجلد واضغط «حفظ».\n\nسيقوم التطبيق بتحديث هذا الملف تلقائياً حسب المدة التي تختارها.	On the next screen open the ☰ menu and choose “Drive”, then pick a folder and tap “Save”.\n\nThe app will update this file automatically at the interval you choose.
+متابعة	Continue
+📱 نسخة على الهاتف: 	📱 Copy on the phone: 
+مجلد مختار	Selected folder
+📱 نسخة إضافية على ذاكرة الهاتف (مستحسن)	📱 Extra copy on phone storage (recommended)
+تُحفظ نسخة مؤرّخة في المجلد ويُحتفظ بآخر 7 نسخ — تبقى حتى لو حُذف التطبيق.	A dated copy is saved in the folder and the last 7 copies are kept — they stay even if the app is deleted.
+تغيير مجلد الهاتف	Change phone folder
+📂 اختيار مجلد على الهاتف	📂 Choose a folder on the phone
+مجلد النسخ على الهاتف	Phone backup folder
+اختر مجلداً (مثل Documents أو أنشئ مجلداً باسم MHM) ثم اضغط «استخدام هذا المجلد» واسمح بالوصول.	Choose a folder (such as Documents, or create one called MHM), then tap “Use this folder” and allow access.
+النسخ التلقائي	Automatic backup
+اختر مكان الحفظ أولاً	Choose the backup location first
+تم إيقاف النسخ التلقائي	Automatic backup turned off
+✓ سيتم النسخ 	✓ Backups will run 
+⬆️ نسخ الآن	⬆️ Back up now
+⬇️ استعادة نسخة	⬇️ Restore a backup
+استعادة نسخة احتياطية	Restore a backup
+سيتم استبدال كل البيانات الحالية بمحتوى النسخة. اختر ملف النسخة (MHM) من Google Drive أو من الهاتف.	All current data will be replaced with the backup's content. Choose the backup file (MHM) from Google Drive or the phone.
+اختيار الملف	Choose file
+💡 بالإضافة لذلك، يدعم التطبيق النسخ الاحتياطي التلقائي من جوجل لحسابك (إن كان مفعّلاً في إعدادات الهاتف ← Google ← النسخ الاحتياطي).	💡 In addition, the app supports Google's automatic backup to your account (if it is on in phone Settings → Google → Backup).
+🔔 التنبيهات	🔔 Alerts
+ساعة تنبيه «اقتراب نفاد الدواء»	Time of the “medicine running low” alert
+⚙️ أذونات التطبيق في الهاتف	⚙️ App permissions on the phone
+🧹 قراءات الوزن والضغط	🧹 Weight & BP readings
+احذف القراءات القديمة تلقائياً حتى لا تزدحم الذاكرة:	Delete old readings automatically to keep storage tidy:
+سيتم الاحتفاظ بكل القراءات	All readings will be kept
+سيتم الاحتفاظ بقراءات آخر 	Readings will be kept for the last 
+MHM — رفيقك للدواء والصحة\nكل البيانات محفوظة على هاتفك فقط.	MHM — your companion for medicines and health\nAll data is stored on your phone only.
+تعذّر فتح شاشة اختيار المكان	Couldn't open the location picker
+☁️ جارٍ حفظ النسخة الاحتياطية…	☁️ Saving backup…
+✓ تم حفظ النسخة الاحتياطية	✓ Backup saved
+✓ تم حفظ صورتك	✓ Photo saved
+الذاكرة الداخلية	Internal storage
+دائماً	Always
+3 أشهر	3 months
+6 أشهر	6 months
+سنة	1 year
+يا 	
+وردي غامق	Dark pink
+نيلي	Indigo
+كهرماني	Amber
+أخضر	Green
+أبيض	White
+بيج	Beige
+أصفر	Yellow
+برتقالي	Orange
+أحمر	Red
+زهري	Rose
+خمري	Burgundy
+ليلكي	Lilac
+سماوي	Sky blue
+أخضر فاتح	Light green
+بني	Brown
+رمادي	Grey
+أسود	Black
+الأحد	Sunday
+الإثنين	Monday
+الثلاثاء	Tuesday
+الأربعاء	Wednesday
+الخميس	Thursday
+الجمعة	Friday
+السبت	Saturday
+نغمة مخصصة	Custom tone
+جرس كلاسيكي	Classic bell
+لحن صاعد	Rising melody
+نبضات سريعة	Quick pulses
+رنين رقمي	Digital ring
+نغمة دافئة	Warm tone
+فيتامين د (D3)	Vitamin D (D3)
+50,000 وحدة	50,000 IU
+جرعة وقائية كل 3 أسابيع — لصحة العظام والمناعة	Preventive dose every 3 weeks — for bones and immunity
+فيتامين ب12 (B12)	Vitamin B12
+1000 ميكروغرام	1000 mcg
+للأعصاب وتكوين الدم والطاقة	For nerves, blood formation and energy
+فيتامين ج (C)	Vitamin C
+1000 ملغ	1000 mg
+للمناعة وامتصاص الحديد	For immunity and iron absorption
+65 ملغ	65 mg
+لعلاج ووقاية فقر الدم	To treat and prevent anaemia
+حمض الفوليك	Folic acid
+400 ميكروغرام	400 mcg
+مهم قبل وأثناء الحمل	Important before and during pregnancy
+الكالسيوم	Calcium
+600 ملغ	600 mg
+لصحة العظام والأسنان	For healthy bones and teeth
+المغنيسيوم	Magnesium
+250 ملغ	250 mg
+للعضلات والنوم — يفضّل مساءً	For muscles and sleep — best in the evening
+الزنك	Zinc
+25 ملغ	25 mg
+للمناعة والجلد والشعر	For immunity, skin and hair
+أوميغا 3	Omega-3
+لصحة القلب والدماغ	For heart and brain health
+فيتامين هـ (E)	Vitamin E
+400 وحدة	400 IU
+مضاد أكسدة للجلد	Antioxidant for the skin
+مجموعة فيتامين ب	Vitamin B complex
+للطاقة والأعصاب	For energy and nerves
+فيتامينات متعددة	Multivitamins
+مكمّل شامل يومي	Daily all-round supplement
+فيتامين د اليومي	Daily vitamin D
+1000 وحدة	1000 IU
+بديل يومي لجرعة د الأسبوعية	Daily alternative to the weekly vitamin D dose
+حقنة ب12	B12 injection
+حقنة شهرية حسب وصف الطبيب	Monthly injection as prescribed by your doctor
+MHM • الإصدار 12.0	MHM • version 12.0
+طعام	Food
+حرارة/تعرق	Heat/sweat
+برد	Cold
+ضغط على الجلد	Pressure on skin
+توتر/ضغط نفسي	Stress
+دواء مسكّن	Painkiller
+عدوى/زكام	Infection/cold
+قلة نوم	Poor sleep
+رياضة	Exercise
+عطور/منظفات	Perfume/detergent

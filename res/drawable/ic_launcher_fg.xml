@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- heart -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,78 C54,78 30,64 30,46.5 C30,38.5 36,33 43,33 C48,33 51.6,35.8 54,39.6 C56.4,35.8 60,33 65,33 C72,33 78,38.5 78,46.5 C78,64 54,78 54,78 Z" />
+    <!-- pulse line across the heart -->
+    <path android:strokeColor="#FF7B4FE0" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M33,51 L43.5,51 L47.5,43 L52.5,60 L57,47 L60,51 L75,51" />
+    <!-- small two-tone capsule -->
+    <group android:rotation="-40" android:pivotX="74" android:pivotY="74">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M64,74 L64,70.5 A3.5,3.5 0 0 1 67.5,67 L74,67 L74,81 L67.5,81 A3.5,3.5 0 0 1 64,77.5 Z" />
+        <path android:fillColor="#FFFFC2D8" android:pathData="M74,67 L80.5,67 A3.5,3.5 0 0 1 84,70.5 L84,77.5 A3.5,3.5 0 0 1 80.5,81 L74,81 Z" />
+    </group>
+</vector>
