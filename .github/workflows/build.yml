@@ -14,14 +14,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Signing key
+      - name: Signing key (encrypted in the repo, unlocked with the MHM_KEY secret)
         env:
-          KS_B64: ${{ secrets.MHM_KEYSTORE }}
-        run: echo "$KS_B64" | base64 -d > $RUNNER_TEMP/mhm.jks
+          MHM_KEY: ${{ secrets.MHM_KEY }}
+        run: |
+          if [ -z "$MHM_KEY" ]; then echo "::error::Add the MHM_KEY secret (Settings > Secrets and variables > Actions)"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in tools/mhm-release.jks.enc -out $RUNNER_TEMP/mhm.jks -pass env:MHM_KEY
       - name: Build
         env:
           MHM_KS: ${{ runner.temp }}/mhm.jks
-          MHM_KS_PASS: ${{ secrets.MHM_KS_PASS }}
+          MHM_KS_PASS: mhm2026key
         run: |
           chmod +x build.sh tools/aapt2
           ./build.sh
