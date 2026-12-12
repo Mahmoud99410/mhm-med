@@ -36,7 +36,6 @@ final class HomeView {
             boolean tile = false;
             switch (s.id) {
                 case "stock": v = stockCard(a, p, now, s.big); break;
-                case "stocklist": v = stockList(a, p, now, s.big); if (v == null) continue; break;
                 case "bp": v = bpCard(a, p, now, s.big); break;
                 case "labs": v = LabsView.card(a, p, s.big); break;
                 case "today": v = today(a, p, now, s.big); break;
@@ -79,13 +78,13 @@ final class HomeView {
     }
 
     private static Sections.Def defAll() { return new Sections.Def("home10",
-            new String[]{"stock", "stocklist", "bp", "labs", "today", "adherence", "water", "steps", "diary", "emergency", "profile"},
-            new String[]{L.p("💊 مخزون أدويتي (الرسم البياني)", "💊 My medicine stock (chart)"), L.p("⏳ الكمية المتبقية (الدوائر)", "⏳ What's left (rings)"), L.p("🩺 ضغط الدم", "🩺 Blood pressure"),
+            new String[]{"stock", "bp", "labs", "today", "adherence", "water", "steps", "diary", "emergency", "profile"},
+            new String[]{L.p("💊 مخزون أدويتي", "💊 My medicine stock"), L.p("🩺 ضغط الدم", "🩺 Blood pressure"),
                     L.p("🧪 التحاليل والمقارنات", "🧪 Lab tests & comparisons"), L.p("⏰ جرعات اليوم", "⏰ Today's doses"),
                     L.p("📈 الالتزام بالأدوية", "📈 Medicine adherence"), L.p("💧 الماء", "💧 Water"), L.p("👣 الخطوات", "👣 Steps"),
                     L.p("📔 مفكرة الشرى", "📔 Hives diary"), L.p("🚑 بطاقة الطوارئ", "🚑 Emergency card"), L.p("📋 ملفي الطبي", "📋 Medical profile")},
-            new boolean[]{true, false, true, false, false, false, false, false, false, false, false},
-            new boolean[]{false, false, false, false, true, true, true, true, true, true, true}); }
+            new boolean[]{true, true, false, false, false, false, false, false, false, false},
+            new boolean[]{false, false, false, true, true, true, true, true, true, true}); }
 
     // =====================================================================================
     // Medicine stock: what's left of each medicine and when it runs out
@@ -107,18 +106,6 @@ final class HomeView {
         ArrayList<Med> out = new ArrayList<>();
         for (Med m : Store.meds(a)) if (onHome(a, m)) out.add(m);
         return out;
-    }
-
-    private static ArrayList<Med> trackedSorted(ArrayList<Med> meds, long now) {
-        ArrayList<Med> t = new ArrayList<>();
-        for (Med m : meds) if (m.stockOn) t.add(m);
-        java.util.Collections.sort(t, (x, y) -> {
-            int dx = x.daysLeft(now), dy = y.daysLeft(now);
-            if (dx < 0) dx = Integer.MAX_VALUE;
-            if (dy < 0) dy = Integer.MAX_VALUE;
-            return Integer.compare(dx, dy);
-        });
-        return t;
     }
 
     /** Pick which medicines / vitamins show on the home screen. */
@@ -149,26 +136,57 @@ final class HomeView {
                 .setNegativeButton(L.t("إلغاء"), null).show();
     }
 
-    /** Chart card: days left for every medicine shown on home. */
+    /** Order chosen by dragging (ids); medicines not in it go after, by days left. */
+    private static ArrayList<Med> trackedSorted(MainActivity a, ArrayList<Med> meds, long now) {
+        ArrayList<Med> t = new ArrayList<>();
+        for (Med m : meds) if (m.stockOn) t.add(m);
+        java.util.Collections.sort(t, (x, y) -> {
+            int dx = x.daysLeft(now), dy = y.daysLeft(now);
+            if (dx < 0) dx = Integer.MAX_VALUE;
+            if (dy < 0) dy = Integer.MAX_VALUE;
+            return Integer.compare(dx, dy);
+        });
+        String saved = Store.prefs(a).getString("home_med_order", "");
+        if (saved.isEmpty()) return t;
+        ArrayList<Med> out = new ArrayList<>();
+        for (String id : saved.split(","))
+            for (Med m : t) if (String.valueOf(m.id).equals(id) && !out.contains(m)) out.add(m);
+        for (Med m : t) if (!out.contains(m)) out.add(m);
+        return out;
+    }
+
+    private static final String[] DAYS_AR = {"الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"};
+    private static final String[] DAYS_EN = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+
+    /** "السبت 20/12" — weekday, then day/month. */
+    static String dayDate(long t) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(t);
+        int w = c.get(Calendar.DAY_OF_WEEK) - 1;
+        return (L.en() ? DAYS_EN[w] : DAYS_AR[w]) + " " + c.get(Calendar.DAY_OF_MONTH) + "/" + (c.get(Calendar.MONTH) + 1);
+    }
+
+    /** One card: per medicine a ring for what's left and a ring for the days left, with the run-out day. Drag to reorder. */
     private static View stockCard(MainActivity a, Pal p, long now, boolean big) {
         LinearLayout c = Ui.card(a, p);
         ArrayList<Med> all = Store.meds(a), shown = homeMeds(a);
-        ArrayList<Med> tracked = trackedSorted(shown, now);
+        ArrayList<Med> tracked = trackedSorted(a, shown, now);
         LinearLayout tr = Ui.row(a);
+        tr.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout tc = Ui.col(a);
-        tc.addView(Ui.bold(a, L.p("💊 مخزون أدويتي", "💊 My medicine stock"), 18, p.ink));
+        tc.addView(Ui.bold(a, L.p("💊 مخزون أدويتي", "💊 My medicine stock"), 17, p.ink));
         int low = 0;
         for (Med m : tracked) if (m.stockLow(now)) low++;
         tc.addView(Ui.text(a, all.isEmpty() ? L.p("لم تُسجّل أي دواء بعد", "No medicines yet")
-                : L.p(tracked.size() + " متابَع", tracked.size() + " tracked") + (low > 0 ? L.p(" • ⚠️ " + low + " قارب على النفاد", " • ⚠️ " + low + " running low") : L.p(" • ✓ المخزون جيد", " • ✓ stock is fine")), 12.5f, low > 0 ? p.bad : p.muted));
+                : L.p(tracked.size() + " متابَع", tracked.size() + " tracked") + (low > 0 ? L.p(" • ⚠️ " + low + " قارب على النفاد", " • ⚠️ " + low + " running low") : L.p(" • ✓ المخزون جيد", " • ✓ stock is fine")), 12, low > 0 ? p.bad : p.muted));
         tr.addView(tc, Ui.lpw(1));
         if (!all.isEmpty()) {
-            TextView pick = Ui.roundIcon(a, p, "☰", 40);
+            TextView pick = Ui.roundIcon(a, p, "☰", 36);
             pick.setOnClickListener(v -> chooseHomeMeds(a));
             tr.addView(pick);
             tr.addView(gap(a));
         }
-        TextView add = Ui.roundIcon(a, p, "+", 40);
+        TextView add = Ui.roundIcon(a, p, "+", 36);
         add.setOnClickListener(v -> a.startActivity(new Intent(a, EditActivity.class)));
         tr.addView(add);
         c.addView(tr);
@@ -182,32 +200,36 @@ final class HomeView {
             return c;
         }
         if (!tracked.isEmpty()) {
-            int n = big ? tracked.size() : Math.min(6, tracked.size());
-            String[] names = new String[n], labels = new String[n];
-            int[] days = new int[n], cols = new int[n];
+            // legend
+            LinearLayout lg = Ui.row(a);
+            lg.addView(Ui.text(a, L.p("💊 الحبات المتبقية   •   📅 الأيام المتبقية", "💊 Pills left   •   📅 Days left")
+                    + (tracked.size() > 1 ? L.p("   •   اسحب ⠿ للترتيب", "   •   drag ⠿ to reorder") : ""), 11, p.muted));
+            Ui.add(c, lg, 8);
+            LinearLayout list = Ui.col(a);
+            int n = big ? tracked.size() : Math.min(8, tracked.size());
             for (int i = 0; i < n; i++) {
-                Med m = tracked.get(i);
-                int d = m.daysLeft(now);
-                names[i] = m.title() + (m.person.isEmpty() ? "" : " • " + m.person);
-                days[i] = d;
-                cols[i] = urgency(p, m, d);
-                labels[i] = d < 0 ? "—" : d == 0 ? L.p("ينفد اليوم", "out today") : L.p(d + " يوم", d + " d");
+                View row = medRow(a, p, tracked.get(i), now, i);
+                LinearLayout.LayoutParams rl = Ui.lp(Ui.MATCH, Ui.WRAP);
+                rl.topMargin = Ui.dp(a, 6);
+                list.addView(row, rl);
             }
-            StockChart ch = new StockChart(a);
-            ch.set(names, days, cols, labels, p);
-            Ui.add(c, ch, 14);
-            TextView cap = Ui.text(a, L.p("طول الشريط = عدد الأيام المتبقية قبل النفاد", "Bar length = days left before it runs out"), 11, p.muted);
-            cap.setGravity(Gravity.CENTER);
-            Ui.add(c, cap, 2);
+            c.addView(list);
+            enableDrag(a, p, list);
+            if (n < tracked.size()) {
+                TextView more = Ui.ghost(a, p, L.p("عرض الكل (" + tracked.size() + ")", "Show all (" + tracked.size() + ")"));
+                more.setTextSize(12.5f);
+                more.setOnClickListener(v -> a.setTab(MainActivity.TAB_MEDS, true));
+                Ui.add(c, more, 6);
+            }
         }
         ArrayList<Med> untracked = new ArrayList<>();
         for (Med m : shown) if (!m.stockOn) untracked.add(m);
         if (!untracked.isEmpty()) {
             StringBuilder sb = new StringBuilder();
             for (Med m : untracked) sb.append(sb.length() > 0 ? "، " : "").append(m.title());
-            TextView u = Ui.text(a, "📦 " + L.p("بدون تتبّع كمية: ", "Not tracked: ") + sb + L.p(" — اضغط للتفعيل", " — tap to turn on"), 12, p.muted);
+            TextView u = Ui.text(a, "📦 " + L.p("بدون تتبّع كمية: ", "Not tracked: ") + sb + L.p(" — اضغط للتفعيل", " — tap to turn on"), 11.5f, p.muted);
             u.setBackground(Ui.rounded(p.accentSoft, Ui.dp(a, 12)));
-            u.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
+            u.setPadding(Ui.dp(a, 12), Ui.dp(a, 7), Ui.dp(a, 12), Ui.dp(a, 7));
             u.setOnClickListener(v -> {
                 if (untracked.size() == 1) a.startActivity(new Intent(a, EditActivity.class).putExtra(EditActivity.EXTRA_ID, untracked.get(0).id));
                 else {
@@ -217,74 +239,143 @@ final class HomeView {
                             a.startActivity(new Intent(a, EditActivity.class).putExtra(EditActivity.EXTRA_ID, untracked.get(w).id))).show();
                 }
             });
-            Ui.add(c, u, 12);
+            Ui.add(c, u, 10);
         }
         return c;
     }
 
-    /** Compact list: a small ring per medicine with what's left and the run-out date. */
-    private static View stockList(MainActivity a, Pal p, long now, boolean big) {
-        ArrayList<Med> tracked = trackedSorted(homeMeds(a), now);
-        if (tracked.isEmpty()) return null;
-        LinearLayout c = Ui.card(a, p);
-        LinearLayout tr = Ui.row(a);
-        tr.addView(Ui.bold(a, L.p("⏳ الكمية المتبقية", "⏳ What's left"), 15, p.ink), Ui.lpw(1));
-        c.addView(tr);
-        int n = big ? tracked.size() : Math.min(5, tracked.size());
-        for (int i = 0; i < n; i++) Ui.add(c, medRow(a, p, tracked.get(i), now), 6);
-        if (n < tracked.size()) {
-            TextView more = Ui.ghost(a, p, L.p("عرض الكل (" + tracked.size() + ")", "Show all (" + tracked.size() + ")"));
-            more.setTextSize(12.5f);
-            more.setOnClickListener(v -> a.setTab(MainActivity.TAB_MEDS, true));
-            Ui.add(c, more, 6);
+    /** Drag rows by the ⠿ handle (or a long press) to reorder; the order is remembered. */
+    private static void enableDrag(MainActivity a, Pal p, LinearLayout list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View row = list.getChildAt(i);
+            row.setOnDragListener((target, e) -> {
+                View dragged = (View) e.getLocalState();
+                if (dragged == null || dragged.getParent() != list) return false;
+                switch (e.getAction()) {
+                    case android.view.DragEvent.ACTION_DRAG_STARTED: return true;
+                    case android.view.DragEvent.ACTION_DRAG_ENTERED:
+                        if (target != dragged) {
+                            int to = list.indexOfChild(target);
+                            list.removeView(dragged);
+                            list.addView(dragged, to);
+                        }
+                        return true;
+                    case android.view.DragEvent.ACTION_DROP: return true;
+                    case android.view.DragEvent.ACTION_DRAG_ENDED:
+                        dragged.setAlpha(1f);
+                        if (target == dragged) saveOrder(a, list);
+                        return true;
+                    default: return true;
+                }
+            });
         }
-        return c;
     }
 
-    private static View medRow(MainActivity a, Pal p, Med m, long now) {
+    private static void saveOrder(MainActivity a, LinearLayout list) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            Object tag = list.getChildAt(i).getTag();
+            if (tag != null) sb.append(sb.length() > 0 ? "," : "").append(tag);
+        }
+        // keep medicines not shown right now (hidden / beyond the first rows) after these
+        String old = Store.prefs(a).getString("home_med_order", "");
+        String now = "," + sb + ",";
+        for (String id : old.split(",")) if (!id.isEmpty() && !now.contains("," + id + ",")) sb.append(",").append(id);
+        Store.prefs(a).edit().putString("home_med_order", sb.toString()).apply();
+    }
+
+    private static void startDrag(View row) {
+        android.content.ClipData data = android.content.ClipData.newPlainText("med", String.valueOf(row.getTag()));
+        View.DragShadowBuilder shadow = new View.DragShadowBuilder(row);
+        row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        if (android.os.Build.VERSION.SDK_INT >= 24) row.startDragAndDrop(data, shadow, row, 0);
+        else row.startDrag(data, shadow, row, 0);
+        row.setAlpha(0.35f);
+    }
+
+    /** A small ring with a number in the middle and a caption under it. */
+    private static View ring(MainActivity a, Pal p, float frac, int col, String value, String caption) {
+        LinearLayout box = Ui.col(a);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        FrameLayout f = new FrameLayout(a);
+        RingView ring = new RingView(a);
+        ring.setColors(col, Pal.darker(col, 0.25f), Pal.withAlpha(col, 0x26));
+        ring.setProgress(Math.max(0f, Math.min(1f, frac)));
+        f.addView(ring, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        TextView v = Ui.black(a, value, value.length() > 3 ? 10 : 12, col);
+        v.setGravity(Gravity.CENTER);
+        f.addView(v, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        box.addView(f, Ui.lp(Ui.dp(a, 44), Ui.dp(a, 44)));
+        TextView cap = Ui.text(a, caption, 9.5f, p.muted);
+        cap.setGravity(Gravity.CENTER);
+        cap.setSingleLine(true);
+        box.addView(cap, Ui.lp(Ui.dp(a, 52), Ui.WRAP));
+        return box;
+    }
+
+    private static View medRow(MainActivity a, Pal p, Med m, long now, int index) {
         int d = m.daysLeft(now);
         int col = urgency(p, m, d);
         double left = m.remaining(now);
         double full = Math.max(m.refillQty, Math.max(m.stockQty, 1));
         LinearLayout r = Ui.row(a);
+        r.setTag(m.id);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(Ui.dp(a, 8), Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6));
-        r.setBackground(Ui.rounded(Pal.withAlpha(col, p.night ? 0x1E : 0x10), Ui.dp(a, 14)));
-        FrameLayout ringBox = new FrameLayout(a);
-        RingView ring = new RingView(a);
-        ring.setColors(col, Pal.darker(col, 0.25f), Pal.withAlpha(col, 0x26));
-        ring.setProgress((float) Math.max(0, Math.min(1, left / full)));
-        ringBox.addView(ring, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        TextView amt = Ui.black(a, Ui.num(Math.round(left * 2) / 2.0), 11, col);
-        amt.setGravity(Gravity.CENTER);
-        ringBox.addView(amt, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        r.addView(ringBox, Ui.lp(Ui.dp(a, 38), Ui.dp(a, 38)));
+        r.setPadding(Ui.dp(a, 4), Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6));
+        r.setBackground(Ui.rounded(Pal.withAlpha(col, p.night ? 0x1E : 0x10), Ui.dp(a, 16)));
+        // drag handle
+        TextView h = Ui.bold(a, "⠿", 18, p.muted);
+        h.setGravity(Gravity.CENTER);
+        h.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { startDrag(r); return true; }
+            return false;
+        });
+        r.addView(h, Ui.lp(Ui.dp(a, 24), Ui.dp(a, 44)));
+        // two rings: pills left, days left
+        String pills = Ui.num(Math.round(left * 2) / 2.0);
+        r.addView(ring(a, p, (float) (left / full), col, pills, L.t(m.unit)));
+        r.addView(ring(a, p, d < 0 ? 0f : Math.min(1f, d / 30f), col, d < 0 ? "—" : String.valueOf(d), L.p("يوم", d == 1 ? "day" : "days")));
+        // name + run-out day
         LinearLayout tc = Ui.col(a);
-        TextView nm = Ui.bold(a, m.title() + (m.person.isEmpty() ? "" : " • " + m.person), 13.5f, p.ink);
+        TextView nm = Ui.bold(a, m.title(), 14, p.ink);
         nm.setSingleLine(true);
         nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
         tc.addView(nm);
+        if (!m.person.isEmpty()) {
+            TextView ps = Ui.text(a, "👤 " + m.person, 11, p.muted);
+            ps.setSingleLine(true);
+            tc.addView(ps);
+        }
         String when = d < 0 ? (m.stockManual ? L.p("سجّل ما تأخذه", "Log intake") : L.p("حدّد الاستهلاك", "Set daily use"))
-                : d == 0 ? L.p("⛔ ينفد اليوم", "⛔ Out today")
-                : L.p("ينفد ", "Out ") + Store.dateNum(m.runOutDay(now)).replaceAll("/\\d{4}$", "") + " • " + Store.days(d);
-        TextView wt = Ui.text(a, Ui.num(Math.round(left * 2) / 2.0) + " " + L.t(m.unit) + " • " + when, 11.5f, d >= 0 && d <= Math.max(7, m.alertDays * 2) ? col : p.muted);
+                : d == 0 ? L.p("⛔ ينفد اليوم", "⛔ Runs out today")
+                : L.p("ينفد ", "Runs out ") + dayDate(m.runOutDay(now));
+        TextView wt = Ui.bold(a, when, 12, d >= 0 && d <= Math.max(7, m.alertDays * 2) ? col : p.muted);
         wt.setSingleLine(true);
         wt.setEllipsize(android.text.TextUtils.TruncateAt.END);
         tc.addView(wt);
         LinearLayout.LayoutParams tl = Ui.lpw(1);
-        tl.setMarginStart(Ui.dp(a, 10));
+        tl.setMarginStart(Ui.dp(a, 8));
         r.addView(tc, tl);
-        TextView log = Ui.roundIcon(a, p, "✍", 34);
+        // quick actions
+        LinearLayout act = Ui.col(a);
+        TextView log = Ui.roundIcon(a, p, "✍", 30);
         log.setOnClickListener(v -> MedCard.intakeDialog(a, p, m, a::refresh));
-        r.addView(log);
-        TextView ref = Ui.roundIcon(a, p, "↻", 34);
-        LinearLayout.LayoutParams rl = Ui.lp(Ui.dp(a, 34), Ui.dp(a, 34));
-        rl.setMarginStart(Ui.dp(a, 6));
+        act.addView(log);
+        TextView ref = Ui.roundIcon(a, p, "↻", 30);
+        LinearLayout.LayoutParams rl = Ui.lp(Ui.dp(a, 30), Ui.dp(a, 30));
+        rl.topMargin = Ui.dp(a, 4);
         ref.setLayoutParams(rl);
         ref.setOnClickListener(v -> MedCard.refillDialog(a, p, m, a::refresh));
-        r.addView(ref);
+        act.addView(ref);
+        r.addView(act);
         r.setOnClickListener(v -> a.openMed(m));
+        r.setOnLongClickListener(v -> { startDrag(r); return true; });
         Ui.pressable(r);
+        if (Ui.motion) {
+            r.setAlpha(0f);
+            r.setTranslationY(Ui.dp(a, 12));
+            r.animate().alpha(1f).translationY(0).setStartDelay(80L + index * 60L).setDuration(380).start();
+        }
         return r;
     }
 
