@@ -344,7 +344,6 @@ public class MainActivity extends BaseActivity {
         long now = System.currentTimeMillis();
         if (medsSeg == 0) {
             ArrayList<Med> meds = filter(Store.meds(this, Med.KIND_MED));
-            if (!meds.isEmpty()) Ui.addCard(body, adherenceCard(meds, now));
             if (meds.isEmpty()) Ui.addCard(body, empty("💊", L.t("لا توجد أدوية بعد"), L.t("أضف دواءك وحدد موعده وكميته،\nوسنذكّرك بالجرعة وقبل نفاد الدواء.")));
             for (Med m : meds) addMedCard(body, m);
         } else {

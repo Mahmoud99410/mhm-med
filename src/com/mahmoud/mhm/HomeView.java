@@ -78,13 +78,13 @@ final class HomeView {
     }
 
     private static Sections.Def defAll() { return new Sections.Def("home10",
-            new String[]{"stock", "bp", "labs", "today", "adherence", "water", "steps", "diary", "emergency", "profile"},
+            new String[]{"stock", "bp", "labs", "today", "water", "steps", "diary", "emergency", "profile"},
             new String[]{L.p("💊 مخزون أدويتي", "💊 My medicine stock"), L.p("🩺 ضغط الدم", "🩺 Blood pressure"),
                     L.p("🧪 التحاليل والمقارنات", "🧪 Lab tests & comparisons"), L.p("⏰ جرعات اليوم", "⏰ Today's doses"),
-                    L.p("📈 الالتزام بالأدوية", "📈 Medicine adherence"), L.p("💧 الماء", "💧 Water"), L.p("👣 الخطوات", "👣 Steps"),
+                    L.p("💧 الماء", "💧 Water"), L.p("👣 الخطوات", "👣 Steps"),
                     L.p("📔 مفكرة الشرى", "📔 Hives diary"), L.p("🚑 بطاقة الطوارئ", "🚑 Emergency card"), L.p("📋 ملفي الطبي", "📋 Medical profile")},
-            new boolean[]{true, true, false, false, false, false, false, false, false, false},
-            new boolean[]{false, false, false, true, true, true, true, true, true, true}); }
+            new boolean[]{true, true, false, false, false, false, false, false, false},
+            new boolean[]{false, false, false, true, true, true, true, true, true}); }
 
     // =====================================================================================
     // Medicine stock: what's left of each medicine and when it runs out

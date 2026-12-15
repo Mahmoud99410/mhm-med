@@ -574,7 +574,6 @@ public final class HealthTab {
         android.widget.Switch swLabs = Ui.toggle(a, p, L.t("إضافة آخر نتائج التحاليل"), false, v -> { });
         extras.addView(swLabs);
         extras.addView(Ui.label(a, p, L.p("📋 إضافات أخرى", "📋 More")));
-        extras.addView(Ui.toggle(a, p, L.p("نسبة الالتزام بالأدوية", "Medication adherence"), false, v -> o.adherence = v));
         if (Care.hivesOn(a) && !Store.diary(a).isEmpty()) extras.addView(Ui.toggle(a, p, L.p("مفكرة الشرى (UAS7)", "Hives diary (UAS7)"), false, v -> o.diary = v));
         if (!Store.glasses(a).isEmpty()) extras.addView(Ui.toggle(a, p, L.p("عيارات النظارة", "Glasses prescription"), false, v -> o.glasses = v));
         extras.addView(Ui.toggle(a, p, L.p("المراجعة القادمة وأسئلتي للطبيب", "Next visit and my questions"), false, v -> o.visit = v));
