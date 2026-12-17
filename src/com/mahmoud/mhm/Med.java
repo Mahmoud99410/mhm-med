@@ -590,10 +590,39 @@ public final class Med {
     }
 
     /** Whole days from today until the run-out day (0 = runs out today), -1 if unknown. */
+    /**
+     * How many days the stock still covers, counting today only if a dose of today is still to come.
+     * Example: 6 pills, 2 a day, today's dose already taken -> 3 (tomorrow and the two days after).
+     * 0 = runs out today, -1 = unknown.
+     */
     public int daysLeft(long now) {
         long out = runOutDay(now);
         if (out == 0) return -1;
-        return (int) Math.round((out - dayStart(now)) / (double) DAY);
+        long today = dayStart(now);
+        if (out <= today) return 0;
+        int days = (int) Math.round((out - today) / (double) DAY) - 1;   // full days after today
+        if (todayPending(now)) days++;
+        return Math.max(0, days);
+    }
+
+    /** The last day the stock still covers (the day before it runs out), or 0 if unknown. */
+    public long lastDay(long now) {
+        long out = runOutDay(now);
+        return out == 0 ? 0 : addDays(out, -1);
+    }
+
+    /** Is a dose of today still to be taken (so today counts as a day the stock covers)? */
+    private boolean todayPending(long now) {
+        long today = dayStart(now);
+        if (stockManual) return intakeToday(now) + 1e-9 < dailyRate(now);
+        if (mode == MODE_PERIODIC) {
+            long t = occ(nextIndexAfter(now));
+            return t > now && dayStart(t) == today;
+        }
+        if (isRestDay(today + 12 * 60 * MIN)) return false;
+        int open = 0;
+        for (int s : slotTimes()) if (at(today, s) > stockAt) open++;
+        return usedSlotsToday(now) < open;
     }
 
     public boolean stockLow(long now) {

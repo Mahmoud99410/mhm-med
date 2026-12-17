@@ -661,10 +661,10 @@ public class EditActivity extends BaseActivity implements OcrEngine.Listener {
         if (t.stockQty <= 0) { tvStockInfo.setText(L.t("أدخل الكمية المتوفرة لحساب موعد النفاد تلقائياً")); return; }
         int d = t.daysLeft(now);
         if (d < 0) { tvStockInfo.setText(L.t("أدخل كم تأخذ في اليوم")); return; }
-        long out = t.runOutDay(now);
+        long out = t.lastDay(now);
         Calendar warn = Calendar.getInstance();
-        warn.setTimeInMillis(out);
-        warn.add(Calendar.DAY_OF_MONTH, -alertDays);
+        warn.setTimeInMillis(Med.dayStart(now));
+        warn.add(Calendar.DAY_OF_MONTH, Math.max(0, d - alertDays));
         tvStockInfo.setText("📦 " + Ui.num(t.stockQty) + " " + L.t(u) + L.t(" تكفي ") + Store.days(d) + L.t(" — حتى ") + Store.dateShort(out)
                 + L.t("\n🔔 سننبّهك ابتداءً من ") + Store.dateShort(warn.getTimeInMillis()) + (restMask != 0 && mode != Med.MODE_PERIODIC ? L.t("\n😌 أيام الاستراحة لا تُحتسب") : ""));
     }

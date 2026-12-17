@@ -7,7 +7,7 @@ T=tools; B=build
 rm -rf $B && mkdir -p $B/gen $B/classes $B/dex $B/compiled
 $T/aapt2 compile --dir res -o $B/compiled/res.zip
 $T/aapt2 link -o $B/base.apk -I $T/android.jar -A assets --manifest AndroidManifest.xml \
-  --java $B/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 14 --version-name 14.0 \
+  --java $B/gen --min-sdk-version 24 --target-sdk-version 34 --version-code 15 --version-name 15.0 \
   $B/compiled/res.zip
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -nowarn \
   -bootclasspath $T/android.jar:$T/lambda-stub.jar -d $B/classes $(find src $B/gen -name '*.java')

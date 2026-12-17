@@ -348,7 +348,7 @@ final class HomeView {
         }
         String when = d < 0 ? (m.stockManual ? L.p("سجّل ما تأخذه", "Log intake") : L.p("حدّد الاستهلاك", "Set daily use"))
                 : d == 0 ? L.p("⛔ ينفد اليوم", "⛔ Runs out today")
-                : L.p("ينفد ", "Runs out ") + dayDate(m.runOutDay(now));
+                : L.p("يكفي حتى ", "Lasts until ") + dayDate(m.lastDay(now));
         TextView wt = Ui.bold(a, when, 12, d >= 0 && d <= Math.max(7, m.alertDays * 2) ? col : p.muted);
         wt.setSingleLine(true);
         wt.setEllipsize(android.text.TextUtils.TruncateAt.END);

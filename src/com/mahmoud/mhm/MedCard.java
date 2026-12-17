@@ -207,7 +207,7 @@ public final class MedCard {
             va.start();
         });
         int d = m.daysLeft(now);
-        long out = m.runOutDay(now);
+        long out = m.lastDay(now);
         String info;
         if (d < 0) info = m.perDay <= 0 && m.mode != Med.MODE_PERIODIC && !m.stockManual ? L.t("حدّد عدد الحبات اليومية لحساب موعد النفاد")
                 : m.stockManual ? L.p("سجّل ما تأخذه ليُحسب موعد النفاد", "Log what you take to estimate the run-out date") : "";
