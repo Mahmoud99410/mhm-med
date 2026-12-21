@@ -29,11 +29,24 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (Store.ACTION_DOSE.equals(action)) {
             if (m.nextAt == 0 || Math.abs(m.nextAt - at) > 1000) { Store.schedule(c, m); return; }
             m.onFire(at, now);
+            if (m.outPaused(now)) {
+                // no stock: don't ring — keep the schedule moving so reminders resume after a refill
+                Med.Entry pe = m.latestPending();
+                if (pe != null) m.log.remove(pe);
+                if (m.stockAlertAllowed() && m.stockAlertedDay != Med.dayStart(now)) {
+                    RingService.postStockLow(c, m, now);
+                    m.stockAlertedDay = Med.dayStart(now);
+                    m.stockAlertCount++;
+                }
+                Store.saveMed(c, m);
+                return;
+            }
             Store.saveMed(c, m);
             RingService.ring(c, RingService.KIND_MED, m.id, false, false);
         } else if (Store.ACTION_SNOOZE.equals(action)) {
             m.snoozeAt = 0;
             Store.saveMed(c, m);
+            if (m.outPaused(now)) return;
             RingService.ring(c, RingService.KIND_MED, m.id, true, false);
         }
     }
@@ -42,9 +55,10 @@ public class AlarmReceiver extends BroadcastReceiver {
     static void dailyCheck(Context c, long now) {
         long today = Med.dayStart(now);
         for (Med m : Store.meds(c)) {
-            if (!m.stockLow(now) || m.stockAlertedDay == today) continue;
+            if (!m.stockLow(now) || m.stockAlertedDay == today || !m.stockAlertAllowed()) continue;
             RingService.postStockLow(c, m, now);
             m.stockAlertedDay = today;
+            m.stockAlertCount++;
             Store.saveMed(c, m);
         }
         for (Med m : Store.meds(c)) {

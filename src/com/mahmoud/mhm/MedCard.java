@@ -113,7 +113,8 @@ public final class MedCard {
             el.setMarginStart(dp(6));
             body.addView(ex, el);
             Ui.add(card, body, 8);
-            if (m.stockOn && m.stockLow(now)) Ui.add(card, Ui.bold(a, L.p("⚠️ قارب على النفاد", "⚠️ Running low"), 12, p.bad), 6);
+            if (m.stockOn && m.stockOut(now)) Ui.add(card, Ui.bold(a, L.p("⛔ نفدت الكمية — لا يوجد مخزون", "⛔ Out of stock"), 12, p.bad), 6);
+            else if (m.stockOn && m.stockLow(now)) Ui.add(card, Ui.bold(a, L.p("⚠️ قارب على النفاد", "⚠️ Running low") + (m.daysLeft(now) >= 0 ? L.p(" — يكفي ", " — lasts ") + Store.days(m.daysLeft(now)) : ""), 12, p.bad), 6);
             card.setOnClickListener(v -> a.toggleExpanded(m.id));
             tick(now);
             return card;
@@ -162,12 +163,13 @@ public final class MedCard {
 
     // ---------------- stock ----------------
     private View stockBox(long now) {
-        boolean low = m.stockLow(now);
-        int tone = low ? p.bad : p.good;
+        boolean low = m.stockLow(now), noStock = m.stockOut(now);
+        int tone = low || noStock ? p.bad : p.good;
         LinearLayout box = Ui.tinted(a, Pal.withAlpha(tone, p.night ? 0x26 : 0x16), 16);
         LinearLayout r1 = Ui.row(a);
         double left = m.remaining(now);
-        TextView t = Ui.bold(a, (low ? "⚠️ " : "📦 ") + L.t("المتبقي: ") + Ui.num(left) + " " + L.t(m.unit), 14, low ? p.bad : p.ink);
+        TextView t = Ui.bold(a, noStock ? L.p("⛔ نفدت الكمية", "⛔ Out of stock") + (left > 0 ? " (" + Ui.num(left) + " " + L.t(m.unit) + ")" : "")
+                : (low ? "⚠️ " : "📦 ") + L.t("المتبقي: ") + Ui.num(left) + " " + L.t(m.unit), 14, low || noStock ? p.bad : p.ink);
         r1.addView(t, Ui.lpw(1));
         TextView refill = Ui.ghost(a, p, L.t("↻ تجديد"));
         refill.setMinHeight(dp(36));
@@ -209,7 +211,9 @@ public final class MedCard {
         int d = m.daysLeft(now);
         long out = m.lastDay(now);
         String info;
-        if (d < 0) info = m.perDay <= 0 && m.mode != Med.MODE_PERIODIC && !m.stockManual ? L.t("حدّد عدد الحبات اليومية لحساب موعد النفاد")
+        if (noStock) info = L.p("لا يوجد مخزون لهذا الدواء — اضغط «تجديد» بعد شرائه", "No stock left — tap “Refill” after buying it")
+                + (m.outPaused(now) ? L.p(". تذكير الجرعات متوقف حتى التجديد.", ". Dose reminders are paused until then.") : "");
+        else if (d < 0) info = m.perDay <= 0 && m.mode != Med.MODE_PERIODIC && !m.stockManual ? L.t("حدّد عدد الحبات اليومية لحساب موعد النفاد")
                 : m.stockManual ? L.p("سجّل ما تأخذه ليُحسب موعد النفاد", "Log what you take to estimate the run-out date") : "";
         else if (d == 0) info = L.t("ينفد اليوم — جدّد الدواء");
         else info = L.t("يكفي ") + Store.days(d) + L.t(" (حتى ") + Store.dateShort(out) + ")" + (low ? L.t(" — اقترب موعد التجديد") : "");
@@ -342,7 +346,10 @@ public final class MedCard {
     // ---------------- take button ----------------
     private void bindTake(TextView take, long now) {
         boolean ringingNow = RingService.isRinging(RingService.KIND_MED, m.id);
-        if (!m.active) {
+        if (!ringingNow && m.stockOn && m.stockOut(now)) {
+            take.setText(L.p("↻  جدّدت الدواء", "↻  I refilled it"));
+            take.setOnClickListener(v -> refillDialog(a, p, m, a::refresh));
+        } else if (!m.active) {
             take.setText(L.t("▶  بدء التذكير"));
             take.setOnClickListener(v -> startFlow());
         } else if (m.finished()) {
@@ -439,13 +446,22 @@ public final class MedCard {
     void tick(long now) {
         boolean ringingNow = RingService.isRinging(RingService.KIND_MED, m.id);
         int[] mc = {Store.ui(m.color), Store.uiDark(m.color)};
+        boolean outPaused = !ringingNow && m.outPaused(now);
         if (ringingNow) badge(badge, L.t("🔔 يرن الآن"), Pal.withAlpha(p.bad, 0x26), p.bad);
+        else if (outPaused) badge(badge, L.p("⛔ نفدت الكمية", "⛔ Out of stock"), Pal.withAlpha(p.bad, 0x22), p.bad);
         else if (!m.active) badge(badge, L.t("متوقف"), p.night ? 0xFF2A3338 : 0xFFEFF2F2, p.muted);
         else if (m.finished()) badge(badge, L.t("✓ مكتمل"), Pal.withAlpha(p.good, 0x22), p.good);
         else if (m.isRestDay(now) && m.mode == Med.MODE_DAILY) badge(badge, L.t("😌 استراحة"), Pal.withAlpha(p.info, 0x22), p.info);
         else badge(badge, L.t("● نشط"), Pal.withAlpha(mc[0], 0x22), p.night ? Pal.blend(mc[0], 0xFFFFFFFF, 0.3f) : mc[1]);
 
-        if (!m.active) {
+        if (outPaused) {
+            ring.setProgress(0);
+            pct.setText("⛔");
+            caption.setText(L.p("لا يوجد مخزون", "No stock left"));
+            countdown.setTextSize(compact ? 15 : 20);
+            countdown.setText(L.p("التذكير متوقف", "Reminders paused"));
+            next.setText(L.p("جدّد الكمية ليعود التذكير", "Refill to resume reminders"));
+        } else if (!m.active) {
             ring.setProgress(0);
             pct.setText("");
             caption.setText(L.t("التذكير متوقف"));

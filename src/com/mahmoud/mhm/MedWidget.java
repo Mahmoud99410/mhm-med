@@ -31,7 +31,7 @@ public class MedWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_med);
         long now = System.currentTimeMillis();
         Med next = null;
-        for (Med m : Store.meds(c)) if (m.active && m.nextAt > 0 && (next == null || m.nextAt < next.nextAt)) next = m;
+        for (Med m : Store.meds(c)) if (m.active && m.nextAt > 0 && !m.outPaused(now) && (next == null || m.nextAt < next.nextAt)) next = m;
         PendingIntent open = PendingIntent.getActivity(c, 91, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.w_root, open);

@@ -482,11 +482,13 @@ public class RingService extends Service {
         int d = m.daysLeft(now);
         Intent open = new Intent(c, MainActivity.class).putExtra(MainActivity.EXTRA_TAB, MainActivity.TAB_MEDS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, 24, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        String when = d <= 0 ? L.t("ينفد اليوم") : L.t("يكفي ") + Store.days(d) + L.t(" فقط");
+        boolean out = m.stockOut(now);
+        String when = out ? L.p("نفدت الكمية", "is out of stock") : d <= 0 ? L.t("ينفد اليوم") : L.t("يكفي ") + Store.days(d) + L.t(" فقط");
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_STOCK) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFFE0703A)
                 .setContentTitle("⚠️ " + Store.callName(c) + m.title() + " " + when)
-                .setContentText(L.t("المتبقي ") + Ui.num(m.remaining(now)) + " " + L.t(m.unit) + L.t(" — جدّد الدواء قبل ") + Store.dateShort(m.runOutDay(now)))
+                .setContentText(out ? L.p("لا يوجد مخزون — جدّد الدواء", "No stock left — refill it") + (m.outPaused(now) ? L.p("؛ تذكير الجرعات متوقف حتى التجديد", "; dose reminders are paused until then") : "")
+                        : L.t("المتبقي ") + Ui.num(m.remaining(now)) + " " + L.t(m.unit) + L.t(" — جدّد الدواء قبل ") + Store.dateShort(m.runOutDay(now)))
                 .setPriority(Notification.PRIORITY_HIGH).setAutoCancel(true).setContentIntent(pi);
         try { c.getSystemService(NotificationManager.class).notify(6000 + m.id, b.build()); } catch (Exception ignored) { }
     }

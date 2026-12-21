@@ -176,9 +176,13 @@ final class HomeView {
         LinearLayout tc = Ui.col(a);
         tc.addView(Ui.bold(a, L.p("💊 مخزون أدويتي", "💊 My medicine stock"), 17, p.ink));
         int low = 0;
-        for (Med m : tracked) if (m.stockLow(now)) low++;
+        int outN = 0;
+        for (Med m : tracked) { if (m.stockOut(now)) outN++; else if (m.stockLow(now)) low++; }
         tc.addView(Ui.text(a, all.isEmpty() ? L.p("لم تُسجّل أي دواء بعد", "No medicines yet")
-                : L.p(tracked.size() + " متابَع", tracked.size() + " tracked") + (low > 0 ? L.p(" • ⚠️ " + low + " قارب على النفاد", " • ⚠️ " + low + " running low") : L.p(" • ✓ المخزون جيد", " • ✓ stock is fine")), 12, low > 0 ? p.bad : p.muted));
+                : L.p(tracked.size() + " متابَع", tracked.size() + " tracked")
+                + (outN > 0 ? L.p(" • ⛔ " + outN + " نفدت كميته", " • ⛔ " + outN + " out of stock") : "")
+                + (low > 0 ? L.p(" • ⚠️ " + low + " قارب على النفاد", " • ⚠️ " + low + " running low") : "")
+                + (outN == 0 && low == 0 ? L.p(" • ✓ المخزون جيد", " • ✓ stock is fine") : ""), 12, outN + low > 0 ? p.bad : p.muted));
         tr.addView(tc, Ui.lpw(1));
         if (!all.isEmpty()) {
             TextView pick = Ui.roundIcon(a, p, "☰", 36);
@@ -347,7 +351,8 @@ final class HomeView {
             tc.addView(ps);
         }
         String when = d < 0 ? (m.stockManual ? L.p("سجّل ما تأخذه", "Log intake") : L.p("حدّد الاستهلاك", "Set daily use"))
-                : d == 0 ? L.p("⛔ ينفد اليوم", "⛔ Runs out today")
+                : m.stockOut(now) ? L.p("⛔ نفدت الكمية", "⛔ Out of stock")
+                : d == 0 ? L.p("⚠️ ينفد اليوم", "⚠️ Runs out today")
                 : L.p("يكفي حتى ", "Lasts until ") + dayDate(m.lastDay(now));
         TextView wt = Ui.bold(a, when, 12, d >= 0 && d <= Math.max(7, m.alertDays * 2) ? col : p.muted);
         wt.setSingleLine(true);
@@ -949,7 +954,7 @@ final class HomeView {
         c.addView(top);
         ArrayList<Med> meds = Store.meds(a);
         Med soon = null;
-        for (Med m : meds) if (m.active && m.nextAt > 0 && (soon == null || m.nextAt < soon.nextAt)) soon = m;
+        for (Med m : meds) if (m.active && m.nextAt > 0 && !m.outPaused(now) && (soon == null || m.nextAt < soon.nextAt)) soon = m;
         int taken = 0, missed = 0, active = 0;
         long today = Med.dayStart(now);
         for (Med m : meds) {

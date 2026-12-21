@@ -45,6 +45,8 @@ public class EditActivity extends BaseActivity implements OcrEngine.Listener {
     private TextView tvManualHint;
     private LinearLayout timesBox, timesSec;
     private String stockTimes = "";
+    private boolean pauseWhenOut = true;
+    private int stockAlertMax = -1;
     private String tone, toneName;
     private long firstDoseAt = 0;
 
@@ -366,6 +368,19 @@ public class EditActivity extends BaseActivity implements OcrEngine.Listener {
         secStock.addView(Ui.label(this, p, L.t("نبّهني قبل النفاد بـ")));
         tvAlert = Ui.bold(this, "", 20, p.ink);
         secStock.addView(Ui.stepper(this, p, tvAlert, () -> { if (alertDays < 30) alertDays++; refresh(); }, () -> { if (alertDays > 1) alertDays--; refresh(); }));
+        // how many run-out alerts, and whether dose reminders pause when nothing is left
+        pauseWhenOut = m.pauseWhenOut;
+        stockAlertMax = m.stockAlertMax;
+        secStock.addView(Ui.label(this, p, L.p("🔔 تنبيهات النفاد — كم مرة؟", "🔔 Run-out alerts — how many?")));
+        final int[] alertVals = {0, 1, 3, 5, -1};
+        int sel = 4;
+        for (int i = 0; i < alertVals.length; i++) if (alertVals[i] == stockAlertMax) sel = i;
+        secStock.addView(Ui.chips(this, p, new String[]{L.p("🔕 إيقاف", "🔕 Off"), L.p("مرة واحدة", "Once"), L.p("3 مرات", "3 times"), L.p("5 مرات", "5 times"), L.p("كل يوم حتى التجديد", "Daily until refilled")},
+                sel, v -> stockAlertMax = alertVals[v]));
+        TextView ah = Ui.text(this, L.p("تنبيه واحد في اليوم كحد أقصى، ويبدأ العد من جديد بعد كل تجديد.", "At most one alert a day; the count restarts after each refill."), 11.5f, p.muted);
+        ah.setPadding(dp(2), dp(4), dp(2), 0);
+        secStock.addView(ah);
+        Ui.add(secStock, Ui.toggle(this, p, L.p("⏸ إيقاف تذكير الجرعات عند نفاد الكمية (يعود بعد التجديد)", "⏸ Pause dose reminders when out of stock (resume after refill)"), pauseWhenOut, v -> pauseWhenOut = v), 8);
         LinearLayout si = Ui.tinted(this, p.accentSoft, 16);
         tvStockInfo = Ui.bold(this, "", 13.5f, p.night ? p.accentLight : p.accentDark);
         si.addView(tvStockInfo);
@@ -848,10 +863,14 @@ public class EditActivity extends BaseActivity implements OcrEngine.Listener {
             double current = wasStock ? m.remaining(now) : -1;
             m.stockManual = stockManual;
             m.stockTimes = stockTimes;
+            m.pauseWhenOut = pauseWhenOut;
+            if (m.stockAlertMax != stockAlertMax) m.stockAlertCount = 0;
+            m.stockAlertMax = stockAlertMax;
             if (!wasStock || manualChanged || Math.abs(entered - Math.round(current * 2) / 2.0) > 1e-6) {
                 m.stockQty = entered;
                 m.stockAt = now;
                 m.stockAlertedDay = 0;
+                m.stockAlertCount = 0;
             }
         }
 

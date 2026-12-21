@@ -36,6 +36,9 @@ public class ApptActivity extends BaseActivity implements OcrEngine.Listener {
     private FrameLayout root;
     private OcrEngine engine;
     private TextView tvDate, tvTime, tvDays, tvRem, tvMorning, tvTone;
+    private LinearLayout dayInfo;
+    private android.widget.EditText etAfter;
+    private boolean settingAfter;
     private Switch swMorning;
     private LinearLayout plan, remRow;
     private FrameLayout photoBox;
@@ -125,7 +128,7 @@ public class ApptActivity extends BaseActivity implements OcrEngine.Listener {
         c1.addView(Ui.label(this, p, L.t("تاريخ وساعة المراجعة")));
         LinearLayout dr = Ui.row(this);
         tvDate = Ui.pickerField(this, p, "");
-        tvDate.setOnClickListener(v -> new DatePickerDialog(this, p.dialogTheme(), (dp, y, mo, d) -> { a.y = y; a.mo = mo; a.d = d; refresh(); }, a.y, a.mo, a.d).show());
+        tvDate.setOnClickListener(v -> new DatePickerDialog(this, p.dialogTheme(), (dp, y, mo, d) -> { a.y = y; a.mo = mo; a.d = d; syncAfter(); refresh(); }, a.y, a.mo, a.d).show());
         dr.addView(tvDate, Ui.lpw(1.5f));
         tvTime = Ui.pickerField(this, p, "");
         tvTime.setOnClickListener(v -> new TimePickerDialog(this, p.dialogTheme(), (tp, hh, mm) -> { a.h = hh; a.mi = mm; refresh(); }, a.h, a.mi, false).show());
@@ -133,6 +136,23 @@ public class ApptActivity extends BaseActivity implements OcrEngine.Listener {
         tl.setMarginStart(dp(8));
         dr.addView(tvTime, tl);
         c1.addView(dr);
+        // or: "after how many days?" — e.g. the doctor said come back in 28 days
+        c1.addView(Ui.label(this, p, L.p("⏳ أو اكتب بعد كم يوم المراجعة (من اليوم)", "⏳ Or type in how many days (from today)")));
+        LinearLayout ar = Ui.row(this);
+        etAfter = Ui.numberField(this, p, L.p("مثال: 28", "e.g. 28"), false);
+        etAfter.addTextChangedListener(new OnboardingActivity.Watch(() -> {
+            if (settingAfter) return;
+            int n = (int) Ui.parse(etAfter, -1);
+            if (n >= 0 && n <= 3650) setAfterDays(n);
+        }));
+        ar.addView(etAfter, Ui.lpw(1));
+        Ui.add(c1, ar, 0);
+        int[] quick = {7, 14, 21, 28, 30, 60, 90};
+        String[] ql = new String[quick.length];
+        for (int i = 0; i < quick.length; i++) ql[i] = L.p(quick[i] + " يوم", quick[i] + " d");
+        Ui.add(c1, Ui.chips(this, p, ql, -1, v -> { settingAfter = true; etAfter.setText(String.valueOf(quick[v])); settingAfter = false; setAfterDays(quick[v]); }), 6);
+        dayInfo = Ui.col(this);
+        Ui.add(c1, dayInfo, 8);
         c1.addView(Ui.label(this, p, L.p("المراجعة السابقة — اختياري", "Previous visit — optional")));
         tvPrev = Ui.pickerField(this, p, "");
         tvPrev.setOnClickListener(v -> {
@@ -227,8 +247,79 @@ public class ApptActivity extends BaseActivity implements OcrEngine.Listener {
         for (int i = 0; i < body.getChildCount(); i++) Ui.enter(body.getChildAt(i), i);
     }
 
+    /** Visit date = today + n days. */
+    private void setAfterDays(int n) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, n);
+        a.y = c.get(Calendar.YEAR); a.mo = c.get(Calendar.MONTH); a.d = c.get(Calendar.DAY_OF_MONTH);
+        refresh();
+    }
+
+    private static final String[] WD_AR = {"الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"};
+    private static final String[] WD_EN = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+
+    private static String wdDate(Calendar c) {
+        int w = c.get(Calendar.DAY_OF_WEEK) - 1;
+        return (L.en() ? WD_EN[w] : WD_AR[w]) + " " + c.get(Calendar.DAY_OF_MONTH) + "/" + (c.get(Calendar.MONTH) + 1) + "/" + c.get(Calendar.YEAR);
+    }
+
+    /** The visit's weekday and date, how far away it is, and a warning if it falls on the weekend (Friday/Saturday). */
+    private void renderDayInfo() {
+        dayInfo.removeAllViews();
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(a.y, a.mo, a.d, 12, 0, 0);
+        Calendar t = Calendar.getInstance();
+        long today = Med.dayStart(t.getTimeInMillis());
+        int days = (int) Math.round((Med.dayStart(c.getTimeInMillis()) - today) / (double) Med.DAY);
+        int dow = c.get(Calendar.DAY_OF_WEEK);
+        boolean weekend = dow == Calendar.FRIDAY || dow == Calendar.SATURDAY;
+        int tone = weekend ? p.warn : p.accent;
+        LinearLayout box = Ui.tinted(this, Pal.withAlpha(tone, p.night ? 0x26 : 0x16), 16);
+        String rel = days == 0 ? L.p("اليوم", "today") : days == 1 ? L.p("غداً", "tomorrow") : days > 1 ? L.p("بعد " + days + " يوم", "in " + days + " days")
+                : L.p("قبل " + (-days) + " يوم", (-days) + " days ago");
+        box.addView(Ui.bold(this, "📅 " + wdDate(c), 16, weekend ? p.warn : p.ink));
+        box.addView(Ui.text(this, rel, 12.5f, p.muted));
+        if (weekend) {
+            TextView w = Ui.bold(this, L.p("⚠️ يصادف يوم " + (dow == Calendar.FRIDAY ? "جمعة" : "سبت") + " (عطلة) — عدّل الموعد أو أخبر الطبيب.",
+                    "⚠️ It falls on a " + (dow == Calendar.FRIDAY ? "Friday" : "Saturday") + " (weekend) — change it or tell the doctor."), 13, p.warn);
+            w.setPadding(0, dp(6), 0, 0);
+            box.addView(w);
+            LinearLayout br = Ui.row(this);
+            Calendar before = (Calendar) c.clone();
+            while (before.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY || before.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) before.add(Calendar.DAY_OF_MONTH, -1);
+            Calendar after = (Calendar) c.clone();
+            while (after.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY || after.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY) after.add(Calendar.DAY_OF_MONTH, 1);
+            TextView b1 = Ui.ghost(this, p, "↩ " + wdDate(before).replaceAll("/\\d{4}$", ""));
+            b1.setTextSize(12.5f);
+            b1.setOnClickListener(v -> { a.y = before.get(Calendar.YEAR); a.mo = before.get(Calendar.MONTH); a.d = before.get(Calendar.DAY_OF_MONTH); syncAfter(); refresh(); });
+            br.addView(b1, Ui.lpw(1));
+            TextView b2 = Ui.ghost(this, p, "↪ " + wdDate(after).replaceAll("/\\d{4}$", ""));
+            b2.setTextSize(12.5f);
+            b2.setOnClickListener(v -> { a.y = after.get(Calendar.YEAR); a.mo = after.get(Calendar.MONTH); a.d = after.get(Calendar.DAY_OF_MONTH); syncAfter(); refresh(); });
+            LinearLayout.LayoutParams l2 = Ui.lpw(1);
+            l2.setMarginStart(dp(8));
+            br.addView(b2, l2);
+            Ui.add(box, br, 8);
+        }
+        dayInfo.addView(box);
+    }
+
+    /** Keep the "after N days" box in step with a date picked another way. */
+    private void syncAfter() {
+        if (etAfter == null) return;
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(a.y, a.mo, a.d, 12, 0, 0);
+        int days = (int) Math.round((Med.dayStart(c.getTimeInMillis()) - Med.dayStart(System.currentTimeMillis())) / (double) Med.DAY);
+        settingAfter = true;
+        etAfter.setText(days >= 0 ? String.valueOf(days) : "");
+        settingAfter = false;
+    }
+
     private void refresh() {
         long now = System.currentTimeMillis(), when = a.when();
+        if (dayInfo != null) renderDayInfo();
         tvDate.setText("📅 " + Store.dateLong(when));
         tvTime.setText("⏰ " + Store.clock(when));
         tvDays.setText(a.daysBefore == 0 ? L.t("بدون تذكير مسبق") : a.daysBefore == 1 ? L.t("يوم واحد") : a.daysBefore == 2 ? L.t("يومين") : a.daysBefore <= 10 ? a.daysBefore + L.t(" أيام") : a.daysBefore + L.t(" يوماً"));

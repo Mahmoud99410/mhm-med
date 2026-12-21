@@ -471,6 +471,7 @@ public final class Store {
         for (long[] e : m.intakes) in.put(new JSONArray().put(e[0]).put(e[1]));
         o.put("intakes", in);
         o.put("stockTimes", m.stockTimes);
+        o.put("pauseOut", m.pauseWhenOut).put("stockAlertMax", m.stockAlertMax).put("stockAlertCount", m.stockAlertCount);
         o.put("sv", 12);
         return o;
     }
@@ -521,6 +522,9 @@ public final class Store {
             if (e != null) m.intakes.add(new long[]{e.optLong(0), e.optLong(1)});
         }
         m.stockTimes = o.optString("stockTimes", "");
+        m.pauseWhenOut = o.optBoolean("pauseOut", true);
+        m.stockAlertMax = o.optInt("stockAlertMax", -1);
+        m.stockAlertCount = o.optInt("stockAlertCount", 0);
         if (o.optInt("sv", 0) < 12) m.migrateStock(System.currentTimeMillis());
         m.active = o.optBoolean("active", false);
         m.cycleStart = o.optLong("cycleStart", 0);

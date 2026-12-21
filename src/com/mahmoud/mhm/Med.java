@@ -73,6 +73,12 @@ public final class Med {
     public boolean stockManual = false;
     /** Times of day the stock is used (minutes, e.g. "480,1200" = 8:00 and 20:00); empty = from the schedule. */
     public String stockTimes = "";
+    /** Pause the dose reminders while there is no stock left (they come back after a refill). */
+    public boolean pauseWhenOut = true;
+    /** How many run-out alerts to send: 0 = none, -1 = every day until refilled, n = at most n (one a day). */
+    public int stockAlertMax = -1;
+    /** Run-out alerts sent since the last refill. */
+    public int stockAlertCount = 0;
     /**
      * Recorded intakes (time, amount), newest last, the last 90 days.
      * Manual counting: every dose taken. Automatic counting: only extra doses beyond the schedule
@@ -382,6 +388,7 @@ public final class Med {
             if (!stockManual && old[0] >= stockAt) stockQty -= old[1] / 1000.0;
         }
         stockAlertedDay = 0;
+        stockAlertCount = 0;
     }
 
     /** Remove the most recent intake (undo). */
@@ -630,6 +637,27 @@ public final class Med {
         return stockOn && d >= 0 && d <= alertDays;
     }
 
+    /** Units one dose uses (for "is anything left for the next dose?"). */
+    public double doseNeed() {
+        double need = stockManual || mode == MODE_PERIODIC ? perDose : slotAmount();
+        return need > 0 ? need : perDose > 0 ? perDose : 1e-6;
+    }
+
+    /** Nothing (or not enough for one dose) left. */
+    public boolean stockOut(long now) {
+        return stockOn && stockQty >= 0 && remaining(now) + 1e-9 < doseNeed();
+    }
+
+    /** Reminders are on but paused because the stock ran out. */
+    public boolean outPaused(long now) {
+        return active && stockOn && pauseWhenOut && stockOut(now);
+    }
+
+    /** May one more run-out alert be sent? */
+    public boolean stockAlertAllowed() {
+        return stockAlertMax < 0 || stockAlertCount < stockAlertMax;
+    }
+
     public long refillDate() {
         Calendar c = Calendar.getInstance();
         c.clear();
@@ -665,5 +693,6 @@ public final class Med {
         stockAt = now;
         stockOn = true;
         stockAlertedDay = 0;
+        stockAlertCount = 0;
     }
 }
