@@ -40,7 +40,7 @@ public class SettingsActivity extends BaseActivity {
 
     private void build() {
         LinearLayout col = scrollPage(null);
-        View[] h = Ui.header(this, p, L.t("الإعدادات"), L.t("MHM • الإصدار 16.0"), true);
+        View[] h = Ui.header(this, p, L.t("الإعدادات"), L.t("MHM • الإصدار 17.0"), true);
         col.addView(h[0]);
         LinearLayout body = Ui.col(this);
         LinearLayout.LayoutParams bl = Ui.lp(Ui.MATCH, Ui.WRAP);

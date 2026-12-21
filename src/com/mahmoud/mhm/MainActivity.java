@@ -314,15 +314,16 @@ public class MainActivity extends BaseActivity {
         LinearLayout body = header(L.t("أدويتي وفيتاميناتي"), nMeds + L.t(" دواء • ") + nVit + L.t(" فيتامين"), true);
         LinearLayout segBox = Ui.col(this);
         segBox.addView(Ui.segmented(this, p, new String[]{L.t("💊 الأدوية"), L.t("🌿 الفيتامينات")}, medsSeg, v -> { medsSeg = v; render(true); }));
-        boolean compact = Store.prefs(this).getBoolean("meds_compact", false);
+        int size = MedCard.sizeMode(this);
         LinearLayout sz = Ui.row(this);
+        sz.setGravity(Gravity.CENTER_VERTICAL);
         sz.setPadding(0, dp(8), 0, 0);
-        sz.addView(Ui.text(this, L.p("حجم بطاقات الأدوية", "Medicine card size"), 13, p.muted), Ui.lpw(1));
-        sz.addView(Ui.segmented(this, p, new String[]{L.p("⊟ صغيرة", "⊟ Small"), L.p("⊞ كبيرة", "⊞ Large")}, compact ? 0 : 1, v -> {
-            Store.prefs(this).edit().putBoolean("meds_compact", v == 0).apply();
+        sz.addView(Ui.text(this, L.p("حجم العرض", "View size"), 13, p.muted), Ui.lpw(1));
+        sz.addView(Ui.segmented(this, p, new String[]{L.p("☰ قائمة", "☰ List"), L.p("⊟ صغيرة", "⊟ Small"), L.p("⊞ كبيرة", "⊞ Large")}, size, v -> {
+            Store.prefs(this).edit().putInt("meds_size", v).apply();
             expanded.clear();
             render(false);
-        }), Ui.lp(dp(190), Ui.WRAP));
+        }), Ui.lp(dp(240), Ui.WRAP));
         segBox.addView(sz);
         // family filter
         ArrayList<Store.Person> fam = Store.family(this);
@@ -345,14 +346,14 @@ public class MainActivity extends BaseActivity {
         if (medsSeg == 0) {
             ArrayList<Med> meds = filter(Store.meds(this, Med.KIND_MED));
             if (meds.isEmpty()) Ui.addCard(body, empty("💊", L.t("لا توجد أدوية بعد"), L.t("أضف دواءك وحدد موعده وكميته،\nوسنذكّرك بالجرعة وقبل نفاد الدواء.")));
-            for (Med m : meds) addMedCard(body, m);
+            addMedList(body, sortByOrder(meds));
         } else {
             ArrayList<Med> vits = filter(Store.meds(this, Med.KIND_VITAMIN));
             ArrayList<Med> activeV = new ArrayList<>();
             for (Med m : vits) if (m.active || m.preset.isEmpty()) activeV.add(m);
             if (!activeV.isEmpty()) {
                 body.addView(Ui.sectionTitle(this, p, L.t("    فيتاميناتي")));
-                for (Med m : activeV) addMedCard(body, m);
+                addMedList(body, sortByOrder(activeV));
             }
             body.addView(Ui.sectionTitle(this, p, L.t("    الفيتامينات الرئيسية")));
             LinearLayout list = Ui.card(this, p);
@@ -404,6 +405,128 @@ public class MainActivity extends BaseActivity {
         LinearLayout l = Ui.col(this);
         l.addView(v);
         return l;
+    }
+
+    /** Medicines in the order the user dragged them into (shared with the home screen). */
+    private ArrayList<Med> sortByOrder(ArrayList<Med> l) {
+        String saved = Store.prefs(this).getString("home_med_order", "");
+        if (saved.isEmpty()) return l;
+        ArrayList<Med> out = new ArrayList<>();
+        for (String id : saved.split(",")) for (Med m : l) if (String.valueOf(m.id).equals(id) && !out.contains(m)) out.add(m);
+        for (Med m : l) if (!out.contains(m)) out.add(m);
+        return out;
+    }
+
+    /** List mode: one card with slim rows; small/large: one card each. Either way they can be dragged to reorder. */
+    private void addMedList(LinearLayout body, ArrayList<Med> meds) {
+        if (meds.isEmpty()) return;
+        int size = MedCard.sizeMode(this);
+        LinearLayout list = Ui.col(this);
+        if (size == 0) {
+            LinearLayout card = Ui.card(this, p);
+            card.setPadding(dp(8), dp(6), dp(8), dp(6));
+            if (meds.size() > 1) {
+                TextView hint = Ui.text(this, L.p("اضغط على الدواء لفتح تفاصيله • اسحب ⠿ لترتيبه", "Tap a medicine for details • drag ⠿ to reorder"), 11, p.muted);
+                hint.setPadding(dp(8), dp(4), dp(8), dp(2));
+                card.addView(hint);
+            }
+            card.addView(list);
+            for (int i = 0; i < meds.size(); i++) {
+                Med m = meds.get(i);
+                MedCard c = new MedCard(this, p, m);
+                View v;
+                if (expanded.contains(m.id)) {
+                    v = c.build(true);
+                    v.setTag(m.id);
+                    cards.add(c);
+                } else v = c.buildRow(i);
+                if (list.getChildCount() > 0) {
+                    View div = new View(this);
+                    div.setBackgroundColor(p.line);
+                    div.setTag("div");
+                    list.addView(div, Ui.lp(Ui.MATCH, 1));
+                }
+                list.addView(v);
+            }
+            Ui.addCard(body, card);
+        } else {
+            for (Med m : meds) {
+                MedCard c = new MedCard(this, p, m);
+                View v = c.build(expanded.contains(m.id));
+                v.setTag(m.id);
+                v.setOnLongClickListener(x -> { startMedDrag(v); return true; });
+                LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
+                l.bottomMargin = dp(14);
+                list.addView(v, l);
+                cards.add(c);
+            }
+            if (meds.size() > 1) {
+                TextView hint = Ui.text(this, L.p("اضغط مطولاً على بطاقة واسحبها لترتيب الأدوية", "Long-press a card and drag it to reorder"), 11, p.muted);
+                hint.setGravity(Gravity.CENTER);
+                list.addView(hint);
+            }
+            body.addView(list);
+        }
+        enableMedDrag(list);
+    }
+
+    private void enableMedDrag(LinearLayout list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View row = list.getChildAt(i);
+            if (!(row.getTag() instanceof Integer)) continue;
+            row.setOnDragListener((target, e) -> {
+                View dragged = (View) e.getLocalState();
+                if (dragged == null || dragged.getParent() != list) return false;
+                switch (e.getAction()) {
+                    case android.view.DragEvent.ACTION_DRAG_ENTERED:
+                        if (target != dragged) {
+                            int to = list.indexOfChild(target);
+                            list.removeView(dragged);
+                            list.addView(dragged, to);
+                            fixDividers(list);
+                        }
+                        return true;
+                    case android.view.DragEvent.ACTION_DRAG_ENDED:
+                        dragged.setAlpha(1f);
+                        if (target == dragged) saveMedOrder(list);
+                        return true;
+                    default: return true;
+                }
+            });
+        }
+    }
+
+    /** Dividers between rows only (after a move they may end up next to each other). */
+    private void fixDividers(LinearLayout list) {
+        ArrayList<View> rows = new ArrayList<>();
+        ArrayList<View> divs = new ArrayList<>();
+        for (int i = 0; i < list.getChildCount(); i++) { View v = list.getChildAt(i); if ("div".equals(v.getTag())) divs.add(v); else rows.add(v); }
+        if (divs.isEmpty()) return;
+        list.removeAllViews();
+        for (int i = 0; i < rows.size(); i++) {
+            if (i > 0 && i - 1 < divs.size()) list.addView(divs.get(i - 1));
+            list.addView(rows.get(i));
+        }
+    }
+
+    private void saveMedOrder(LinearLayout list) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            Object tag = list.getChildAt(i).getTag();
+            if (tag instanceof Integer) sb.append(sb.length() > 0 ? "," : "").append(tag);
+        }
+        String now = "," + sb + ",";
+        for (String id : Store.prefs(this).getString("home_med_order", "").split(","))
+            if (!id.isEmpty() && !now.contains("," + id + ",")) sb.append(",").append(id);
+        Store.prefs(this).edit().putString("home_med_order", sb.toString()).apply();
+    }
+
+    void startMedDrag(View row) {
+        android.content.ClipData data = android.content.ClipData.newPlainText("med", String.valueOf(row.getTag()));
+        View.DragShadowBuilder shadow = new View.DragShadowBuilder(row);
+        row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        row.startDragAndDrop(data, shadow, row, 0);
+        row.setAlpha(0.35f);
     }
 
     private void addMedCard(LinearLayout body, Med m) {

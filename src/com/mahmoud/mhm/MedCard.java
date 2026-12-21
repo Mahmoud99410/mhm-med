@@ -27,8 +27,116 @@ public final class MedCard {
 
     private int dp(float v) { return Ui.dp(a, v); }
 
+    /** Card size chosen on the medicines tab: 0 = list rows, 1 = small cards, 2 = large cards. */
+    static int sizeMode(android.content.Context c) {
+        android.content.SharedPreferences sp = Store.prefs(c);
+        if (sp.contains("meds_size")) return sp.getInt("meds_size", 0);
+        return 0;   // new default: the tidy list
+    }
+
+    /**
+     * One slim row (list mode): picture, name, dose and what's next, a status line, and one action button.
+     * Tap to open the full card; drag ⠿ to reorder.
+     */
+    View buildRow(int index) {
+        long now = System.currentTimeMillis();
+        int[] mc = {Store.ui(m.color), Store.uiDark(m.color)};
+        int medAccent = p.night ? Pal.blend(mc[0], 0xFFFFFFFF, 0.25f) : mc[0];
+        LinearLayout r = Ui.row(a);
+        r.setTag(m.id);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(2), dp(8), dp(4), dp(8));
+        // drag handle
+        TextView h = Ui.bold(a, "⠿", 17, p.muted);
+        h.setGravity(Gravity.CENTER);
+        h.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { a.startMedDrag(r); return true; }
+            return false;
+        });
+        r.addView(h, Ui.lp(dp(22), dp(40)));
+        // picture
+        FrameLayout icon = new FrameLayout(a);
+        int pc = Store.pal(m.color)[0];
+        icon.setBackground(Ui.rounded(Store.isLight(pc) ? (p.night ? 0xFF2C3438 : 0xFFE6ECEB) : Pal.withAlpha(pc, p.night ? 0x40 : 0x2E), dp(12)));
+        android.graphics.Bitmap ph = Files.thumb(a, m.photo, 120);
+        if (ph != null) {
+            icon.setClipToOutline(true);
+            android.widget.ImageView iv = new android.widget.ImageView(a);
+            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            iv.setImageBitmap(ph);
+            icon.addView(iv, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        } else {
+            PillView pill = new PillView(a);
+            pill.setColors(m.color, m.color2);
+            icon.addView(pill, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
+        }
+        r.addView(icon, Ui.lp(dp(40), dp(40)));
+        // texts
+        LinearLayout tc = Ui.col(a);
+        TextView name = Ui.bold(a, (m.kind == Med.KIND_VITAMIN ? "🌿 " : "") + m.title(), 14.5f, p.ink);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tc.addView(name);
+        boolean ringingNow = RingService.isRinging(RingService.KIND_MED, m.id);
+        String status;
+        int sc;
+        if (ringingNow) { status = L.t("🔔 يرن الآن"); sc = p.bad; }
+        else if (m.stockOn && m.stockOut(now)) { status = L.p("⛔ نفدت الكمية", "⛔ Out of stock"); sc = p.bad; }
+        else if (!m.active) { status = L.p("⏸ التذكير متوقف", "⏸ Reminders off"); sc = p.muted; }
+        else if (m.finished()) { status = L.t("✓ مكتمل"); sc = p.good; }
+        else if (m.nextAt > 0) { status = "⏰ " + Store.dayName(m.nextAt) + " " + Store.clock(m.nextAt); sc = medAccent; }
+        else { status = ""; sc = p.muted; }
+        String stock = "";
+        if (m.stockOn && !m.stockOut(now)) {
+            int d = m.daysLeft(now);
+            stock = "📦 " + Ui.num(Math.round(m.remaining(now) * 2) / 2.0) + (d >= 0 ? L.p(" • " + d + " يوم", " • " + d + "d") : "");
+        }
+        TextView st = Ui.text(a, (m.person.isEmpty() ? "" : "👤 " + m.person + "  •  ") + Store.doseText(m), 11.5f, p.muted);
+        st.setSingleLine(true);
+        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        tc.addView(st);
+        LinearLayout line = Ui.row(a);
+        if (!status.isEmpty()) {
+            TextView stv = Ui.bold(a, status, 11.5f, sc);
+            stv.setSingleLine(true);
+            line.addView(stv);
+        }
+        if (!stock.isEmpty()) {
+            boolean low = m.stockLow(now);
+            TextView sk = Ui.text(a, (status.isEmpty() ? "" : "   ") + stock + (low ? L.p(" ⚠️", " ⚠️") : ""), 11.5f, low ? p.bad : p.muted);
+            sk.setSingleLine(true);
+            sk.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            line.addView(sk, Ui.lpw(1));
+        }
+        if (line.getChildCount() > 0) tc.addView(line);
+        LinearLayout.LayoutParams tl = Ui.lpw(1);
+        tl.setMarginStart(dp(10));
+        r.addView(tc, tl);
+        // one action: take / refill / start
+        TextView act = Ui.roundIcon(a, p, "", 36);
+        bindTake(act, now);
+        String label = act.getText().toString();
+        act.setText(label.startsWith("↻") ? "↻" : label.startsWith("▶") ? "▶" : "✓");
+        act.setTextSize(15);
+        if (!label.startsWith("↻") && !label.startsWith("▶")) {
+            act.setBackground(Ui.ripple(Ui.gradient(mc[0], mc[1], GradientDrawable.Orientation.RIGHT_LEFT, dp(18)), 0x40FFFFFF));
+            act.setTextColor(0xFFFFFFFF);
+        }
+        r.addView(act, Ui.lp(dp(36), dp(36)));
+        r.setOnClickListener(v -> a.toggleExpanded(m.id));
+        r.setOnLongClickListener(v -> { a.startMedDrag(r); return true; });
+        Ui.pressable(r);
+        if (Ui.motion) {
+            r.setAlpha(0f);
+            r.setTranslationY(dp(10));
+            r.animate().alpha(1f).translationY(0).setStartDelay(40L + index * 45L).setDuration(320).start();
+        }
+        root = r;
+        return r;
+    }
+
     View build(boolean expanded) {
-        compact = Store.prefs(a).getBoolean("meds_compact", false) && !expanded;
+        compact = sizeMode(a) == 1 && !expanded;
         LinearLayout card = Ui.card(a, p);
         if (compact) card.setPadding(dp(14), dp(12), dp(14), dp(12));
         root = card;
@@ -105,7 +213,8 @@ public final class MedCard {
             take.setMinHeight(dp(40));
             take.setPadding(dp(12), 0, dp(12), 0);
             bindTake(take, now);
-            if (take.getText().length() > 14) take.setText("✓");
+            String tl0 = take.getText().toString();
+            if (tl0.length() > 14) take.setText(tl0.startsWith("↻") ? L.p("↻ جدّدت", "↻ Refill") : tl0.startsWith("▶") ? L.p("▶ بدء", "▶ Start") : "✓");
             body.addView(take, Ui.lp(Ui.WRAP, dp(40)));
             TextView ex = Ui.roundIcon(a, p, "⌄", 40);
             ex.setOnClickListener(v -> a.toggleExpanded(m.id));
