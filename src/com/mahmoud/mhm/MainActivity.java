@@ -30,7 +30,7 @@ import java.util.Locale;
 public class MainActivity extends BaseActivity {
     public static final String EXTRA_TAB = "tab";
     public static final int TAB_HOME = 0, TAB_MEDS = 1, TAB_HEALTH = 2, TAB_APPTS = 3, TAB_FILES = 4;
-    private static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_pill, R.drawable.ic_health, R.drawable.ic_appt, R.drawable.ic_folder};
+    private static final int[] TAB_ICONS = {R.drawable.nav_home, R.drawable.nav_pill, R.drawable.nav_health, R.drawable.nav_appt, R.drawable.nav_folder};
     private static final String[] TAB_NAMES = {"الرئيسية", "أدويتي", "صحتي", "المراجعات", "ملفاتي"};
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -111,7 +111,8 @@ public class MainActivity extends BaseActivity {
             LinearLayout t = Ui.col(this);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(6), 0, dp(6));
-            View ic = Ui.icon(this, TAB_ICONS[i], p.muted, 25);
+            android.widget.ImageView ic = Ui.icon(this, TAB_ICONS[i], p.muted, 27);
+            ic.clearColorFilter();      // drawn in its own colours
             TextView nm = Ui.bold(this, L.t(TAB_NAMES[i]), 11, p.muted);
             nm.setGravity(Gravity.CENTER);
             t.addView(ic);
@@ -147,7 +148,6 @@ public class MainActivity extends BaseActivity {
             LinearLayout v = (LinearLayout) navBar.getChildAt(i);
             boolean on = i == t;
             int col = on ? (p.night ? p.accentLight : p.accent) : p.muted;
-            ((android.widget.ImageView) v.getChildAt(0)).setColorFilter(col);
             ((TextView) v.getChildAt(1)).setTextColor(col);
             v.setBackground(on ? Ui.rounded(p.accentSoft, dp(18)) : null);
             if (on && animate) Ui.bump(v.getChildAt(0));
@@ -319,6 +319,7 @@ public class MainActivity extends BaseActivity {
         LinearLayout body = header(L.t("أدويتي وفيتاميناتي"), Store.count(nMeds, "دواء واحد", "دواءان", "أدوية", "دواءً", "medicine", "medicines")
                 + " • " + Store.count(nVit, "فيتامين واحد", "فيتامينان", "فيتامينات", "فيتاميناً", "vitamin", "vitamins"), true);
         LinearLayout segBox = Ui.col(this);
+        segBox.setClipChildren(false);      // let the view panel keep its whole shadow
         segBox.addView(Ui.segmented(this, p, new String[]{L.t("💊 الأدوية"), L.t("🌿 الفيتامينات")}, medsSeg, v -> { medsSeg = v; render(true); }));
         // family filter
         ArrayList<Store.Person> fam = Store.family(this);
@@ -432,6 +433,7 @@ public class MainActivity extends BaseActivity {
 
     private View wrapPlain(View v) {
         LinearLayout l = Ui.col(this);
+        l.setClipChildren(false);
         l.addView(v);
         return l;
     }

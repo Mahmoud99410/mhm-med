@@ -208,7 +208,7 @@ public class GlassesActivity extends BaseActivity implements OcrEngine.Listener 
         LinearLayout grid = Ui.col(this);
         grid.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         LinearLayout hr = Ui.row(this);
-        hr.addView(new View(this), Ui.lpw(1.1f));
+        { LinearLayout.LayoutParams sp = Ui.lp(0, 1); sp.weight = 1.1f; hr.addView(new View(this), sp); }
         for (String s : new String[]{"SPH", "CYL", "AXIS"}) {
             TextView t = Ui.bold(this, s, 12.5f, p.muted);
             t.setGravity(Gravity.CENTER);

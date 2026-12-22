@@ -61,7 +61,8 @@ public final class MedCard {
         FrameLayout f = new FrameLayout(x);
         android.graphics.Bitmap ph = Files.thumb(a, m.photo, Math.max(120, dp(size)));
         if (ph != null) {
-            f.setBackground(Ui.roundedStroke(0xFFFFFFFF, dp(radius), Math.max(1, dp(1)), p.line));
+            f.setBackground(Ui.rounded(0xFFFFFFFF, dp(radius)));
+            f.setForeground(Ui.roundedStroke(0x00000000, dp(radius), Math.max(1, dp(1)), p.line));   // over the photo, so its corners stay whole
             f.setClipToOutline(true);
             android.widget.ImageView iv = new android.widget.ImageView(x);
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -209,7 +210,10 @@ public final class MedCard {
         t.setPadding(dp(10), dp(10), dp(10), dp(10));
         LinearLayout top = Ui.row(x);
         top.addView(picture(52, 14));
-        top.addView(new View(x), Ui.lpw(1));
+        // fixed height: a plain View with WRAP height swallows all the room when the page is shorter than the screen
+        LinearLayout.LayoutParams sp = Ui.lp(0, 1);
+        sp.weight = 1;
+        top.addView(new View(x), sp);
         top.addView(action(36, now));
         t.addView(top);
         Ui.add(t, one(title(), 14.5f, p.ink, true), 8);
