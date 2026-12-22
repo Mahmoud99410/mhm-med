@@ -15,6 +15,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -29,7 +30,7 @@ import java.util.Locale;
 public class MainActivity extends BaseActivity {
     public static final String EXTRA_TAB = "tab";
     public static final int TAB_HOME = 0, TAB_MEDS = 1, TAB_HEALTH = 2, TAB_APPTS = 3, TAB_FILES = 4;
-    private static final String[] TAB_ICONS = {"🏠", "💊", "❤️", "🏥", "📁"};
+    private static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_pill, R.drawable.ic_health, R.drawable.ic_appt, R.drawable.ic_folder};
     private static final String[] TAB_NAMES = {"الرئيسية", "أدويتي", "صحتي", "المراجعات", "ملفاتي"};
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -91,6 +92,7 @@ public class MainActivity extends BaseActivity {
         content.setPadding(0, 0, 0, dp(170));
         scroll.addView(content);
         root.addView(scroll);
+        Ui.statusScrim(root, scroll, p);
 
         LinearLayout bottom = Ui.col(this);
         fab = Ui.button(this, p, "");
@@ -109,12 +111,11 @@ public class MainActivity extends BaseActivity {
             LinearLayout t = Ui.col(this);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(6), 0, dp(6));
-            TextView ic = Ui.text(this, TAB_ICONS[i], 19, p.ink);
-            ic.setGravity(Gravity.CENTER);
+            View ic = Ui.icon(this, TAB_ICONS[i], p.muted, 25);
             TextView nm = Ui.bold(this, L.t(TAB_NAMES[i]), 11, p.muted);
             nm.setGravity(Gravity.CENTER);
             t.addView(ic);
-            t.addView(nm);
+            Ui.add(t, nm, 3);
             t.setOnClickListener(v -> setTab(idx, true));
             Ui.pressable(t);
             navBar.addView(t, Ui.lpw(1));
@@ -145,7 +146,9 @@ public class MainActivity extends BaseActivity {
         for (int i = 0; i < navBar.getChildCount(); i++) {
             LinearLayout v = (LinearLayout) navBar.getChildAt(i);
             boolean on = i == t;
-            ((TextView) v.getChildAt(1)).setTextColor(on ? (p.night ? p.accentLight : p.accent) : p.muted);
+            int col = on ? (p.night ? p.accentLight : p.accent) : p.muted;
+            ((android.widget.ImageView) v.getChildAt(0)).setColorFilter(col);
+            ((TextView) v.getChildAt(1)).setTextColor(col);
             v.setBackground(on ? Ui.rounded(p.accentSoft, dp(18)) : null);
             if (on && animate) Ui.bump(v.getChildAt(0));
         }
@@ -164,6 +167,7 @@ public class MainActivity extends BaseActivity {
 
     private void render(boolean animate) {
         Ui.motion = animate;
+        dragging = false;
         content.removeAllViews();
         cards.clear();
         heroCountdown = null;
@@ -218,8 +222,9 @@ public class MainActivity extends BaseActivity {
         if (sub != null && !sub.isEmpty()) tc.addView(Ui.text(this, sub, 13.5f, 0xE0FFFFFF));
         r1.addView(tc, Ui.lpw(1));
         if (showSettings) {
-            TextView gear = Ui.text(this, "⚙️", 20, 0xFFFFFFFF);
-            gear.setGravity(Gravity.CENTER);
+            android.widget.ImageView gear = Ui.icon(this, R.drawable.ic_cog, 0xFFFFFFFF, 44);
+            gear.setPadding(dp(10), dp(10), dp(10), dp(10));
+            gear.setContentDescription(L.t("الإعدادات"));
             gear.setBackground(Ui.ripple(Ui.oval(0x33FFFFFF), 0x55FFFFFF));
             gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
             Ui.pressable(gear);
@@ -311,25 +316,16 @@ public class MainActivity extends BaseActivity {
         ArrayList<Med> all = Store.meds(this);
         int nMeds = 0, nVit = 0;
         for (Med m : all) if (m.kind == Med.KIND_VITAMIN) nVit++; else nMeds++;
-        LinearLayout body = header(L.t("أدويتي وفيتاميناتي"), nMeds + L.t(" دواء • ") + nVit + L.t(" فيتامين"), true);
+        LinearLayout body = header(L.t("أدويتي وفيتاميناتي"), Store.count(nMeds, "دواء واحد", "دواءان", "أدوية", "دواءً", "medicine", "medicines")
+                + " • " + Store.count(nVit, "فيتامين واحد", "فيتامينان", "فيتامينات", "فيتاميناً", "vitamin", "vitamins"), true);
         LinearLayout segBox = Ui.col(this);
         segBox.addView(Ui.segmented(this, p, new String[]{L.t("💊 الأدوية"), L.t("🌿 الفيتامينات")}, medsSeg, v -> { medsSeg = v; render(true); }));
-        int size = MedCard.sizeMode(this);
-        LinearLayout sz = Ui.row(this);
-        sz.setGravity(Gravity.CENTER_VERTICAL);
-        sz.setPadding(0, dp(8), 0, 0);
-        sz.addView(Ui.text(this, L.p("حجم العرض", "View size"), 13, p.muted), Ui.lpw(1));
-        sz.addView(Ui.segmented(this, p, new String[]{L.p("☰ قائمة", "☰ List"), L.p("⊟ صغيرة", "⊟ Small"), L.p("⊞ كبيرة", "⊞ Large")}, size, v -> {
-            Store.prefs(this).edit().putInt("meds_size", v).apply();
-            expanded.clear();
-            render(false);
-        }), Ui.lp(dp(240), Ui.WRAP));
-        segBox.addView(sz);
         // family filter
         ArrayList<Store.Person> fam = Store.family(this);
         ArrayList<String> people = new ArrayList<>();
         for (Med m : all) if (!m.person.isEmpty() && !people.contains(m.person)) people.add(m.person);
         for (Store.Person f : fam) if (!people.contains(f.name)) people.add(f.name);
+        if (personFilter != null && !personFilter.isEmpty() && !people.contains(personFilter)) personFilter = null;   // that person was removed
         if (!people.isEmpty()) {
             String[] who = new String[people.size() + 2];
             who[0] = L.p("الكل", "All");
@@ -338,9 +334,12 @@ public class MainActivity extends BaseActivity {
             int sel = personFilter == null ? 0 : personFilter.isEmpty() ? 1 : Math.max(0, people.indexOf(personFilter) + 2);
             Ui.add(segBox, Ui.chips(this, p, who, sel, v -> { personFilter = v == 0 ? null : v == 1 ? "" : who[v]; render(false); }), 8);
         }
-        TextView famBtn = Ui.ghost(this, p, L.p("👨‍👩‍👧 أدوية العائلة والمرافق", "👨‍👩‍👧 Family medicines & caregiver"));
-        famBtn.setOnClickListener(v -> startActivity(new Intent(this, FamilyActivity.class)));
-        Ui.add(segBox, famBtn, 8);
+        LinearLayout tools = Ui.row(this);
+        tools.addView(toolButton(R.drawable.ic_tune, L.p("طريقة العرض", "View"), viewPanel, v -> { viewPanel = !viewPanel; render(false); }), Ui.lpw(1));
+        tools.addView(gap());
+        tools.addView(toolButton(R.drawable.ic_family, L.p("أدوية العائلة", "Family"), false, v -> startActivity(new Intent(this, FamilyActivity.class))), Ui.lpw(1));
+        Ui.add(segBox, tools, 8);
+        if (viewPanel) Ui.add(segBox, viewPanel(), 8);
         Ui.addCard(body, wrapPlain(segBox));
         long now = System.currentTimeMillis();
         if (medsSeg == 0) {
@@ -374,31 +373,61 @@ public class MainActivity extends BaseActivity {
         return out;
     }
 
-    /** Adherence: % of confirmed doses (7 and 30 days) and a 30-day calendar strip. */
-    private View adherenceCard(ArrayList<Med> meds, long now) {
+    private boolean viewPanel = false;
+
+    private View toolButton(int icon, String s, boolean on, View.OnClickListener cb) {
+        LinearLayout b = Ui.row(this);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(dp(42));
+        int col = on ? p.onAccent : p.night ? p.accentLight : p.accentDark;
+        b.addView(Ui.icon(this, icon, col, 19));
+        TextView t = Ui.bold(this, s, 13.5f, col);
+        t.setPadding(dp(7), 0, dp(7), 0);
+        b.addView(t);
+        b.setBackground(Ui.ripple(Ui.rounded(on ? p.accent : p.accentSoft, dp(14)), Pal.withAlpha(p.accent, 0x44)));
+        b.setOnClickListener(cb);
+        Ui.pressable(b);
+        return b;
+    }
+
+    /** Shape and size of the medicines list; every change shows at once. */
+    private View viewPanel() {
         LinearLayout c = Ui.card(this, p);
-        int p7 = Care.adherencePct(meds, 7, now), p30 = Care.adherencePct(meds, 30, now);
-        LinearLayout top = Ui.row(this);
-        top.addView(Ui.bold(this, L.p("📈 الالتزام بالأدوية", "📈 Medicine adherence"), 15.5f, p.ink), Ui.lpw(1));
-        int col = p7 < 0 ? p.muted : p7 >= 90 ? p.good : p7 >= 70 ? p.warn : p.bad;
-        top.addView(Ui.black(this, p7 < 0 ? "—" : p7 + "%", 22, col));
-        c.addView(top);
-        c.addView(Ui.text(this, L.p("آخر 7 أيام" + (p30 >= 0 ? " • آخر 30 يوماً: " + p30 + "%" : ""), "Last 7 days" + (p30 >= 0 ? " • last 30 days: " + p30 + "%" : "")), 12, p.muted));
-        int[] d = Care.daily(meds, 30, now);
-        LinearLayout strip = Ui.row(this);
-        strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        for (int v : d) {
-            View dot = new View(this);
-            int cc = v < 0 ? (p.night ? 0x22FFFFFF : 0x12000000) : v >= 100 ? p.good : v >= 50 ? p.warn : p.bad;
-            dot.setBackground(Ui.rounded(cc, dp(3)));
-            LinearLayout.LayoutParams l = Ui.lp(0, dp(16));
-            l.weight = 1;
-            l.setMargins(dp(1), 0, dp(1), 0);
-            strip.addView(dot, l);
-        }
-        Ui.add(c, strip, 10);
-        c.addView(Ui.text(this, L.p("كل مربع يوم (الأقدم يساراً): أخضر = كل الجرعات، أصفر = بعضها، أحمر = فاتت.", "Each box is a day (oldest on the left): green = all doses, yellow = some, red = missed."), 11, p.muted));
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
+        c.addView(Ui.bold(this, L.p("شكل القائمة", "Layout"), 13, p.muted));
+        int[] modes = {MedCard.V_LINE, MedCard.V_LIST, MedCard.V_GRID, MedCard.V_SMALL, MedCard.V_LARGE};
+        int cur = MedCard.sizeMode(this), sel = 1;
+        for (int i = 0; i < modes.length; i++) if (modes[i] == cur) sel = i;
+        LinearLayout seg = Ui.segmented(this, p, new String[]{L.p("سطر", "Line"), L.p("قائمة", "List"), L.p("شبكة", "Grid"), L.p("بطاقة", "Card"), L.p("كاملة", "Full")}, sel, v -> {
+            Store.prefs(this).edit().putInt("meds_size", modes[v]).apply();
+            expanded.clear();
+            render(false);
+        });
+        Ui.add(c, seg, 6);
+        LinearLayout z = Ui.row(this);
+        z.addView(Ui.bold(this, L.p("الحجم", "Size"), 13, p.muted), Ui.lpw(1));
+        int now = MedCard.zoom(this);
+        View minus = Ui.iconButton(this, p, R.drawable.ic_minus, 40, L.p("تصغير", "Smaller"));
+        minus.setAlpha(now <= MedCard.ZOOM_MIN ? 0.35f : 1f);
+        minus.setOnClickListener(v -> setZoom(now - 10));
+        z.addView(minus);
+        TextView val = Ui.bold(this, now + "%", 16, p.ink);
+        val.setGravity(Gravity.CENTER);
+        val.setTextDirection(View.TEXT_DIRECTION_LTR);
+        val.setContentDescription(L.p("الحجم " + now + " بالمئة، اضغط للرجوع إلى 100", "Size " + now + " percent, tap to reset to 100"));
+        val.setOnClickListener(v -> setZoom(100));
+        z.addView(val, Ui.lp(dp(72), dp(40)));
+        View plus = Ui.iconButton(this, p, R.drawable.ic_plus, 40, L.p("تكبير", "Larger"));
+        plus.setAlpha(now >= MedCard.ZOOM_MAX ? 0.35f : 1f);
+        plus.setOnClickListener(v -> setZoom(now + 10));
+        z.addView(plus);
+        Ui.add(c, z, 12);
         return c;
+    }
+
+    private void setZoom(int z) {
+        Store.prefs(this).edit().putInt("meds_zoom", Math.max(MedCard.ZOOM_MIN, Math.min(MedCard.ZOOM_MAX, z))).apply();
+        render(false);
     }
 
     private View wrapPlain(View v) {
@@ -417,29 +446,40 @@ public class MainActivity extends BaseActivity {
         return out;
     }
 
-    /** List mode: one card with slim rows; small/large: one card each. Either way they can be dragged to reorder. */
+    /** The medicines in the chosen layout; all of them can be dragged to reorder. */
     private void addMedList(LinearLayout body, ArrayList<Med> meds) {
         if (meds.isEmpty()) return;
-        int size = MedCard.sizeMode(this);
-        LinearLayout list = Ui.col(this);
-        if (size == 0) {
-            LinearLayout card = Ui.card(this, p);
-            card.setPadding(dp(8), dp(6), dp(8), dp(6));
-            if (meds.size() > 1) {
-                TextView hint = Ui.text(this, L.p("اضغط على الدواء لفتح تفاصيله • اسحب ⠿ لترتيبه", "Tap a medicine for details • drag ⠿ to reorder"), 11, p.muted);
-                hint.setPadding(dp(8), dp(4), dp(8), dp(2));
-                card.addView(hint);
-            }
-            card.addView(list);
-            for (int i = 0; i < meds.size(); i++) {
-                Med m = meds.get(i);
-                MedCard c = new MedCard(this, p, m);
-                View v;
-                if (expanded.contains(m.id)) {
-                    v = c.build(true);
-                    v.setTag(m.id);
-                    cards.add(c);
-                } else v = c.buildRow(i);
+        int mode = MedCard.sizeMode(this);
+        boolean rows = mode == MedCard.V_LIST || mode == MedCard.V_LINE;
+        ViewGroup list;
+        int columns = MedCard.zoom(this) <= 80 ? 3 : 2;
+        if (mode == MedCard.V_GRID) {
+            android.widget.GridLayout g = new android.widget.GridLayout(this);
+            g.setColumnCount(columns);
+            list = g;
+        } else list = Ui.col(this);
+        for (int i = 0; i < meds.size(); i++) {
+            Med m = meds.get(i);
+            MedCard c = new MedCard(this, p, m);
+            boolean open = expanded.contains(m.id);
+            View v;
+            if (open || mode == MedCard.V_SMALL || mode == MedCard.V_LARGE) {
+                v = c.build(open);
+                v.setTag(m.id);
+                View card = v;
+                v.setOnLongClickListener(x -> { startMedDrag(card); return true; });
+                cards.add(c);
+            } else v = mode == MedCard.V_GRID ? c.buildTile(i) : mode == MedCard.V_LINE ? c.buildLine(i) : c.buildRow(i);
+            if (mode == MedCard.V_GRID) {
+                android.widget.GridLayout.LayoutParams g = new android.widget.GridLayout.LayoutParams(
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, android.widget.GridLayout.FILL),
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, open ? columns : 1, android.widget.GridLayout.FILL, 1f));
+                g.width = 0;
+                g.height = Ui.WRAP;
+                g.setMargins(dp(5), dp(5), dp(5), dp(5));
+                list.addView(v, g);
+            } else if (rows) {
+                if (open) { v.setElevation(0); v.setBackground(Ui.roundedStroke(p.surface, dp(18), dp(1), p.line)); }
                 if (list.getChildCount() > 0) {
                     View div = new View(this);
                     div.setBackgroundColor(p.line);
@@ -447,30 +487,42 @@ public class MainActivity extends BaseActivity {
                     list.addView(div, Ui.lp(Ui.MATCH, 1));
                 }
                 list.addView(v);
+            } else {
+                LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
+                l.setMargins(0, dp(6), 0, dp(6));
+                list.addView(v, l);
             }
+        }
+        // a single tile keeps its half of the row instead of stretching across it
+        if (mode == MedCard.V_GRID) for (int k = meds.size(); k < columns; k++) {
+            android.widget.GridLayout.LayoutParams g = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED), android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1, 1f));
+            g.width = 0;
+            g.height = 1;
+            g.setMargins(dp(5), dp(5), dp(5), dp(5));
+            list.addView(new View(this), g);
+        }
+        LinearLayout.LayoutParams bl = Ui.lp(Ui.MATCH, Ui.WRAP);
+        if (rows) {
+            LinearLayout card = Ui.card(this, p);
+            card.setPadding(dp(8), dp(6), dp(8), dp(6));
+            card.addView(list);
             Ui.addCard(body, card);
         } else {
-            for (Med m : meds) {
-                MedCard c = new MedCard(this, p, m);
-                View v = c.build(expanded.contains(m.id));
-                v.setTag(m.id);
-                v.setOnLongClickListener(x -> { startMedDrag(v); return true; });
-                LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
-                l.bottomMargin = dp(14);
-                list.addView(v, l);
-                cards.add(c);
-            }
-            if (meds.size() > 1) {
-                TextView hint = Ui.text(this, L.p("اضغط مطولاً على بطاقة واسحبها لترتيب الأدوية", "Long-press a card and drag it to reorder"), 11, p.muted);
-                hint.setGravity(Gravity.CENTER);
-                list.addView(hint);
-            }
-            body.addView(list);
+            int side = mode == MedCard.V_GRID ? dp(11) : dp(16);
+            bl.setMargins(side, dp(2), side, dp(2));
+            body.addView(list, bl);
+        }
+        if (meds.size() > 1) {
+            TextView hint = Ui.text(this, rows ? L.p("اضغط على الدواء لتفاصيله • اسحبه من النقاط لترتيبه", "Tap for details • drag by the dots to reorder")
+                    : L.p("اضغط على الدواء لتفاصيله • اضغط مطولاً واسحب لترتيبه", "Tap for details • long-press and drag to reorder"), 11.5f, p.muted);
+            hint.setGravity(Gravity.CENTER);
+            Ui.add(body, hint, 4);
         }
         enableMedDrag(list);
     }
 
-    private void enableMedDrag(LinearLayout list) {
+    private void enableMedDrag(ViewGroup list) {
         for (int i = 0; i < list.getChildCount(); i++) {
             View row = list.getChildAt(i);
             if (!(row.getTag() instanceof Integer)) continue;
@@ -483,11 +535,12 @@ public class MainActivity extends BaseActivity {
                             int to = list.indexOfChild(target);
                             list.removeView(dragged);
                             list.addView(dragged, to);
-                            fixDividers(list);
+                            if (list instanceof LinearLayout) fixDividers((LinearLayout) list);
                         }
                         return true;
                     case android.view.DragEvent.ACTION_DRAG_ENDED:
                         dragged.setAlpha(1f);
+                        dragging = false;
                         if (target == dragged) saveMedOrder(list);
                         return true;
                     default: return true;
@@ -509,7 +562,7 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    private void saveMedOrder(LinearLayout list) {
+    private void saveMedOrder(ViewGroup list) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < list.getChildCount(); i++) {
             Object tag = list.getChildAt(i).getTag();
@@ -521,18 +574,16 @@ public class MainActivity extends BaseActivity {
         Store.prefs(this).edit().putString("home_med_order", sb.toString()).apply();
     }
 
+    /** While a medicine is being dragged the page must not be rebuilt under the finger. */
+    boolean dragging = false;
+
     void startMedDrag(View row) {
         android.content.ClipData data = android.content.ClipData.newPlainText("med", String.valueOf(row.getTag()));
         View.DragShadowBuilder shadow = new View.DragShadowBuilder(row);
         row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-        row.startDragAndDrop(data, shadow, row, 0);
+        dragging = row.startDragAndDrop(data, shadow, row, 0);
+        if (!dragging) return;
         row.setAlpha(0.35f);
-    }
-
-    private void addMedCard(LinearLayout body, Med m) {
-        MedCard c = new MedCard(this, p, m);
-        Ui.addCard(body, c.build(expanded.contains(m.id)));
-        cards.add(c);
     }
 
     private View presetRow(Vitamins.Preset pr, long now) {
@@ -713,7 +764,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private final Runnable ticker = () -> {
-        if (tab == TAB_HOME || tab == TAB_MEDS) {
+        if (!dragging && (tab == TAB_HOME || tab == TAB_MEDS)) {
             String s = signature();
             if (!s.equals(signature)) { int y = scroll.getScrollY(); render(false); scroll.post(() -> scroll.scrollTo(0, y)); }
             else {

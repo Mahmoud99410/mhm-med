@@ -17,7 +17,7 @@ public class StockTest {
     for(int d=2; d<=5; d++) m.addIntake(at(2026,11,d,10,0),1);
     eq("remaining after 4 logged", m.remaining(at(2026,11,5,20,0)), 26);
     eq("rate from record (Nov 2-5 = 4 days)", m.dailyRate(at(2026,11,5,20,0)), 1);
-    eq("days left at real rate", m.daysLeft(at(2026,11,5,20,0)), 27);
+    eq("days left at real rate", m.daysLeft(at(2026,11,5,20,0)), 26);
     // taken() from the alert logs perDose
     m.active=false; m.taken(at(2026,11,6,9,0),at(2026,11,6,9,0));
     eq("taken logs a dose", m.remaining(at(2026,11,6,9,1)), 25);

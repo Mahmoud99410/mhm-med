@@ -14,7 +14,7 @@ public class StockTimeTest {
     eq("19:59 still 29", m.remaining(at(2026,12,3,19,59)), 29);
     eq("20:00 evening dose off", m.remaining(at(2026,12,3,20,0)), 28);
     eq("next day 09:00", m.remaining(at(2026,12,4,9,0)), 27);
-    eq("runs out: 28 left at night -> 14 days", m.daysLeft(at(2026,12,3,21,0)), 15);
+    eq("runs out: 28 left at night -> 14 days", m.daysLeft(at(2026,12,3,21,0)), 14);
     // taken early (07:40) -> deducted immediately, not twice at 08:00
     Med e=new Med(); e.mode=Med.MODE_DAILY; e.dailyH=8; e.perDose=1; e.perDay=1; e.stockOn=true;
     e.refill(10,false,at(2026,12,3,6,0)); e.active=true; e.taken(at(2026,12,3,7,40),at(2026,12,3,7,40));

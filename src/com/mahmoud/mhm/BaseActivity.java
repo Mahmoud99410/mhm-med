@@ -12,6 +12,7 @@ import android.widget.ScrollView;
 /** Applies the accent theme, forced light/dark mode and right-to-left layout to every screen. */
 public abstract class BaseActivity extends Activity {
     protected Pal p;
+    private int font;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -30,6 +31,7 @@ public abstract class BaseActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         p = Pal.get(this);
+        font = Ui.fontMode(this);
         setTheme(p.theme());
         super.onCreate(b);
         getWindow().getDecorView().setLayoutDirection(L.en() ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
@@ -47,6 +49,7 @@ public abstract class BaseActivity extends Activity {
         col.setPadding(0, 0, 0, Ui.dp(this, 40));
         sv.addView(col);
         root.addView(sv);
+        Ui.statusScrim(root, sv, p);
         setContentView(root);
         if (rootOut != null) rootOut[0] = root;
         return col;
@@ -55,7 +58,7 @@ public abstract class BaseActivity extends Activity {
     /** Re-create when theme settings changed elsewhere. */
     protected boolean themeChanged() {
         Pal now = Pal.get(this);
-        return now.night != p.night || now.accentIdx != p.accentIdx;
+        return now.night != p.night || now.accentIdx != p.accentIdx || font != Ui.fontMode(this);
     }
 
     protected int dp(float v) { return Ui.dp(this, v); }

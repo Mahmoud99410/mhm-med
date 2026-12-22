@@ -72,7 +72,7 @@ public final class HealthTab {
         LinearLayout.LayoutParams tl = Ui.lpw(1);
         tl.setMarginStart(dp(12));
         pr.addView(tc, tl);
-        TextView edit = Ui.roundIcon(a, p, "✎", 42);
+        View edit = Ui.iconButton(a, p, R.drawable.ic_edit, 42, L.t("تعديل"));
         edit.setOnClickListener(v -> a.startActivity(new Intent(a, OnboardingActivity.class).putExtra(OnboardingActivity.EXTRA_EDIT, true)));
         pr.addView(edit);
         prof.addView(pr);

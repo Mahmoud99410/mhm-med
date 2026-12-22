@@ -106,7 +106,7 @@ public final class ApptsTab {
             add.setOnClickListener(v -> open(x.id));
             act.addView(add, Ui.lpw(1));
         }
-        TextView ed = Ui.roundIcon(a, p, "✎", 46);
+        View ed = Ui.iconButton(a, p, R.drawable.ic_edit, 46, L.t("تعديل"));
         LinearLayout.LayoutParams el = Ui.lp(dp(46), dp(46));
         el.setMarginStart(dp(8));
         ed.setLayoutParams(el);

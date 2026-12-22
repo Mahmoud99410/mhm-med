@@ -23,6 +23,7 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -110,25 +111,59 @@ public final class Ui {
         return new RippleDrawable(ColorStateList.valueOf(rippleColor), content, null);
     }
 
+    // ---------------- fonts ----------------
+    private static final Typeface[] FACES = new Typeface[3];
+    private static final String[] FACE_FILES = {"fonts/plex_regular.ttf", "fonts/plex_medium.ttf", "fonts/plex_bold.ttf"};
+    private static final String[] SYSTEM_FACES = {"sans-serif", "sans-serif-medium", "sans-serif-black"};
+
+    /** 0 = the app's own Arabic font, 1 = the phone's font. */
+    public static int fontMode(Context c) { return Store.prefs(c).getInt("font", 0); }
+
+    /** weight: 0 regular, 1 medium, 2 bold. */
+    public static Typeface face(Context c, int weight) {
+        if (fontMode(c) == 0) {
+            if (FACES[weight] == null) {
+                try { FACES[weight] = Typeface.createFromAsset(c.getAssets(), FACE_FILES[weight]); } catch (RuntimeException ignored) { }
+            }
+            if (FACES[weight] != null) return FACES[weight];
+        }
+        return Typeface.create(SYSTEM_FACES[weight], Typeface.NORMAL);
+    }
+
+    /**
+     * Text that starts at the screen's own start side whatever language it is written in: without this an
+     * English medicine name sits at the far left of an Arabic row. Centered text keeps its gravity.
+     */
+    static class Txt extends TextView {
+        Txt(Context c) { super(c); setTextAlignment(TEXT_ALIGNMENT_VIEW_START); }
+        @Override public void setGravity(int g) {
+            super.setGravity(g);
+            int h = g & Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK;
+            setTextAlignment(h == 0 || h == Gravity.START ? TEXT_ALIGNMENT_VIEW_START : TEXT_ALIGNMENT_GRAVITY);
+        }
+    }
+
     // ---------------- text ----------------
     public static TextView text(Context c, CharSequence s, float sp, int color) {
-        TextView t = new TextView(c);
+        TextView t = new Txt(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setLineSpacing(dp(c, 2), 1f);
+        t.setTypeface(face(c, 0));
+        if (fontMode(c) == 0) t.setIncludeFontPadding(false);   // this font already has room above and below
+        else t.setLineSpacing(dp(c, 2), 1f);
         return t;
     }
 
     public static TextView bold(Context c, CharSequence s, float sp, int color) {
         TextView t = text(c, s, sp, color);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(face(c, 1));
         return t;
     }
 
     public static TextView black(Context c, CharSequence s, float sp, int color) {
         TextView t = text(c, s, sp, color);
-        t.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        t.setTypeface(face(c, 2));
         return t;
     }
 
@@ -214,6 +249,27 @@ public final class Ui {
         return b;
     }
 
+    /** A crisp drawn icon in one colour. */
+    public static ImageView icon(Context c, int res, int color, int sizeDp) {
+        ImageView v = new ImageView(c);
+        v.setImageResource(res);
+        v.setColorFilter(color);
+        v.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        v.setLayoutParams(lp(dp(c, sizeDp), dp(c, sizeDp)));
+        return v;
+    }
+
+    /** Round soft button with a drawn icon; `say` is read out by screen readers. */
+    public static ImageView iconButton(Context c, Pal p, int res, int sizeDp, String say) {
+        ImageView v = icon(c, res, p.night ? p.accentLight : p.accentDark, sizeDp);
+        int pad = Math.round(dp(c, sizeDp) * 0.24f);
+        v.setPadding(pad, pad, pad, pad);
+        v.setBackground(ripple(oval(p.accentSoft), Pal.withAlpha(p.accent, 0x44)));
+        v.setContentDescription(say);
+        pressable(v);
+        return v;
+    }
+
     /** Springy scale on press. */
     public static void pressable(View v) {
         v.setClickable(true);
@@ -232,6 +288,8 @@ public final class Ui {
         e.setTextColor(p.ink);
         e.setHintTextColor(Pal.withAlpha(p.muted, 0xAA));
         e.setTextSize(16);
+        e.setTypeface(face(c, 0));
+        e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         e.setBackground(roundedStroke(p.field, dp(c, 16), dp(c, 1), p.line));
@@ -244,6 +302,7 @@ public final class Ui {
     public static EditText numberField(Context c, Pal p, String hint, boolean decimal) {
         EditText e = field(c, p, hint);
         e.setInputType(InputType.TYPE_CLASS_NUMBER | (decimal ? InputType.TYPE_NUMBER_FLAG_DECIMAL : 0));
+        e.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
         e.setGravity(Gravity.CENTER);
         return e;
     }
@@ -299,6 +358,7 @@ public final class Ui {
         w.setText(s);
         w.setTextColor(p.ink);
         w.setTextSize(15);
+        w.setTypeface(face(c, 0));
         w.setChecked(on);
         w.setMinHeight(dp(c, 50));
         int[][] states = {{android.R.attr.state_checked}, {}};
@@ -424,6 +484,16 @@ public final class Ui {
     public static int statusBar(Context c) {
         int id = c.getResources().getIdentifier("status_bar_height", "dimen", "android");
         return id > 0 ? c.getResources().getDimensionPixelSize(id) : dp(c, 24);
+    }
+
+    /** Coloured strip that fades in behind the status bar once the page is scrolled, so the clock stays readable. */
+    public static void statusScrim(FrameLayout root, View scroll, Pal p) {
+        Context c = root.getContext();
+        View bar = new View(c);
+        bar.setBackgroundColor(p.accentDark);
+        bar.setAlpha(0f);
+        root.addView(bar, new FrameLayout.LayoutParams(MATCH, statusBar(c), Gravity.TOP));
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> bar.setAlpha(Math.max(0f, Math.min(1f, (y - dp(c, 24)) / (float) dp(c, 40)))));
     }
 
     /** Draw content behind a transparent status bar with light icons. */

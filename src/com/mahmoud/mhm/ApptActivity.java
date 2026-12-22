@@ -276,8 +276,8 @@ public class ApptActivity extends BaseActivity implements OcrEngine.Listener {
         boolean weekend = dow == Calendar.FRIDAY || dow == Calendar.SATURDAY;
         int tone = weekend ? p.warn : p.accent;
         LinearLayout box = Ui.tinted(this, Pal.withAlpha(tone, p.night ? 0x26 : 0x16), 16);
-        String rel = days == 0 ? L.p("اليوم", "today") : days == 1 ? L.p("غداً", "tomorrow") : days > 1 ? L.p("بعد " + days + " يوم", "in " + days + " days")
-                : L.p("قبل " + (-days) + " يوم", (-days) + " days ago");
+        String rel = days == 0 ? L.p("اليوم", "today") : days == 1 ? L.p("غداً", "tomorrow") : days > 1 ? L.p("بعد ", "in ") + Store.days(days)
+                : L.p("قبل " + Store.days(-days), Store.days(-days) + " ago");
         box.addView(Ui.bold(this, "📅 " + wdDate(c), 16, weekend ? p.warn : p.ink));
         box.addView(Ui.text(this, rel, 12.5f, p.muted));
         if (weekend) {

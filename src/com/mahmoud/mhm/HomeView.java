@@ -41,7 +41,6 @@ final class HomeView {
                 case "today": v = today(a, p, now, s.big); break;
                 case "water": v = waterTile(a, p); tile = true; break;
                 case "steps": v = stepsTile(a, p); tile = true; break;
-                case "adherence": v = adherenceTile(a, p, now); tile = true; break;
                 case "diary": if (!Care.hivesOn(a)) continue; v = diaryTile(a, p, now); tile = true; break;
                 case "emergency": v = emergencyTile(a, p); tile = true; break;
                 case "profile": v = profileCard(a, p, s.big); break;
@@ -185,12 +184,12 @@ final class HomeView {
                 + (outN == 0 && low == 0 ? L.p(" • ✓ المخزون جيد", " • ✓ stock is fine") : ""), 12, outN + low > 0 ? p.bad : p.muted));
         tr.addView(tc, Ui.lpw(1));
         if (!all.isEmpty()) {
-            TextView pick = Ui.roundIcon(a, p, "☰", 36);
+            View pick = Ui.iconButton(a, p, R.drawable.ic_list, 38, L.p("اختيار الأدوية الظاهرة", "Choose what is shown"));
             pick.setOnClickListener(v -> chooseHomeMeds(a));
             tr.addView(pick);
             tr.addView(gap(a));
         }
-        TextView add = Ui.roundIcon(a, p, "+", 36);
+        View add = Ui.iconButton(a, p, R.drawable.ic_plus, 38, L.p("إضافة دواء", "Add a medicine"));
         add.setOnClickListener(v -> a.startActivity(new Intent(a, EditActivity.class)));
         tr.addView(add);
         c.addView(tr);
@@ -207,7 +206,7 @@ final class HomeView {
             // legend
             LinearLayout lg = Ui.row(a);
             lg.addView(Ui.text(a, L.p("💊 الحبات المتبقية   •   📅 الأيام المتبقية", "💊 Pills left   •   📅 Days left")
-                    + (tracked.size() > 1 ? L.p("   •   اسحب ⠿ للترتيب", "   •   drag ⠿ to reorder") : ""), 11, p.muted));
+                    + (tracked.size() > 1 ? L.p("   •   اسحب النقاط للترتيب", "   •   drag the dots to reorder") : ""), 11, p.muted));
             Ui.add(c, lg, 8);
             LinearLayout list = Ui.col(a);
             int n = big ? tracked.size() : Math.min(8, tracked.size());
@@ -267,6 +266,7 @@ final class HomeView {
                     case android.view.DragEvent.ACTION_DROP: return true;
                     case android.view.DragEvent.ACTION_DRAG_ENDED:
                         dragged.setAlpha(1f);
+                        a.dragging = false;
                         if (target == dragged) saveOrder(a, list);
                         return true;
                     default: return true;
@@ -286,15 +286,6 @@ final class HomeView {
         String now = "," + sb + ",";
         for (String id : old.split(",")) if (!id.isEmpty() && !now.contains("," + id + ",")) sb.append(",").append(id);
         Store.prefs(a).edit().putString("home_med_order", sb.toString()).apply();
-    }
-
-    private static void startDrag(View row) {
-        android.content.ClipData data = android.content.ClipData.newPlainText("med", String.valueOf(row.getTag()));
-        View.DragShadowBuilder shadow = new View.DragShadowBuilder(row);
-        row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-        if (android.os.Build.VERSION.SDK_INT >= 24) row.startDragAndDrop(data, shadow, row, 0);
-        else row.startDrag(data, shadow, row, 0);
-        row.setAlpha(0.35f);
     }
 
     /** A small ring with a number in the middle and a caption under it. */
@@ -328,17 +319,17 @@ final class HomeView {
         r.setPadding(Ui.dp(a, 4), Ui.dp(a, 6), Ui.dp(a, 6), Ui.dp(a, 6));
         r.setBackground(Ui.rounded(Pal.withAlpha(col, p.night ? 0x1E : 0x10), Ui.dp(a, 16)));
         // drag handle
-        TextView h = Ui.bold(a, "⠿", 18, p.muted);
-        h.setGravity(Gravity.CENTER);
+        View h = Ui.icon(a, R.drawable.ic_drag, Pal.withAlpha(p.muted, 0x99), 24);
+        h.setContentDescription(L.p("اسحب لترتيب الدواء", "Drag to reorder"));
         h.setOnTouchListener((v, e) -> {
-            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { startDrag(r); return true; }
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { a.startMedDrag(r); return true; }
             return false;
         });
         r.addView(h, Ui.lp(Ui.dp(a, 24), Ui.dp(a, 44)));
         // two rings: pills left, days left
         String pills = Ui.num(Math.round(left * 2) / 2.0);
         r.addView(ring(a, p, (float) (left / full), col, pills, L.t(m.unit)));
-        r.addView(ring(a, p, d < 0 ? 0f : Math.min(1f, d / 30f), col, d < 0 ? "—" : String.valueOf(d), L.p("يوم", d == 1 ? "day" : "days")));
+        r.addView(ring(a, p, d < 0 ? 0f : Math.min(1f, d / 30f), col, d < 0 ? "—" : String.valueOf(d), L.p(d >= 3 && d <= 10 ? "أيام" : "يوم", d == 1 ? "day" : "days")));
         // name + run-out day
         LinearLayout tc = Ui.col(a);
         TextView nm = Ui.bold(a, m.title(), 14, p.ink);
@@ -350,8 +341,7 @@ final class HomeView {
             ps.setSingleLine(true);
             tc.addView(ps);
         }
-        String when = d < 0 ? (m.stockManual ? L.p("سجّل ما تأخذه", "Log intake") : L.p("حدّد الاستهلاك", "Set daily use"))
-                : m.stockOut(now) ? L.p("⛔ نفدت الكمية", "⛔ Out of stock")
+        String when = m.stockOut(now) ? L.p("⛔ نفدت الكمية", "⛔ Out of stock") : d < 0 ? (m.stockManual ? L.p("سجّل ما تأخذه", "Log intake") : L.p("حدّد الاستهلاك", "Set daily use"))
                 : d == 0 ? L.p("⚠️ ينفد اليوم", "⚠️ Runs out today")
                 : L.p("يكفي حتى ", "Lasts until ") + dayDate(m.lastDay(now));
         TextView wt = Ui.bold(a, when, 12, d >= 0 && d <= Math.max(7, m.alertDays * 2) ? col : p.muted);
@@ -363,18 +353,18 @@ final class HomeView {
         r.addView(tc, tl);
         // quick actions
         LinearLayout act = Ui.col(a);
-        TextView log = Ui.roundIcon(a, p, "✍", 30);
+        View log = Ui.iconButton(a, p, R.drawable.ic_log, 32, L.p("تسجيل كمية", "Log an amount"));
         log.setOnClickListener(v -> MedCard.intakeDialog(a, p, m, a::refresh));
         act.addView(log);
-        TextView ref = Ui.roundIcon(a, p, "↻", 30);
-        LinearLayout.LayoutParams rl = Ui.lp(Ui.dp(a, 30), Ui.dp(a, 30));
+        View ref = Ui.iconButton(a, p, R.drawable.ic_refresh, 32, L.p("تجديد الكمية", "Refill"));
+        LinearLayout.LayoutParams rl = Ui.lp(Ui.dp(a, 32), Ui.dp(a, 32));
         rl.topMargin = Ui.dp(a, 4);
         ref.setLayoutParams(rl);
         ref.setOnClickListener(v -> MedCard.refillDialog(a, p, m, a::refresh));
         act.addView(ref);
         r.addView(act);
         r.setOnClickListener(v -> a.openMed(m));
-        r.setOnLongClickListener(v -> { startDrag(r); return true; });
+        r.setOnLongClickListener(v -> { a.startMedDrag(r); return true; });
         Ui.pressable(r);
         if (Ui.motion) {
             r.setAlpha(0f);
@@ -395,9 +385,9 @@ final class HomeView {
         LinearLayout tr = Ui.row(a);
         LinearLayout tc = Ui.col(a);
         tc.addView(Ui.bold(a, L.p("🩺 ضغط الدم", "🩺 Blood pressure"), 18, p.ink));
-        tc.addView(Ui.text(a, bs.isEmpty() ? L.p("لا توجد قراءات بعد", "No readings yet") : L.p(bs.size() + " قراءة محفوظة", bs.size() + " saved readings"), 12.5f, p.muted));
+        tc.addView(Ui.text(a, bs.isEmpty() ? L.p("لا توجد قراءات بعد", "No readings yet") : Store.count(bs.size(), "قراءة واحدة محفوظة", "قراءتان محفوظتان", "قراءات محفوظة", "قراءة محفوظة", "saved reading", "saved readings"), 12.5f, p.muted));
         tr.addView(tc, Ui.lpw(1));
-        TextView add = Ui.roundIcon(a, p, "+", 40);
+        View add = Ui.iconButton(a, p, R.drawable.ic_plus, 40, L.p("قراءة جديدة", "New reading"));
         add.setOnClickListener(v -> a.health.addBp());
         tr.addView(add);
         c.addView(tr);
@@ -431,12 +421,12 @@ final class HomeView {
         Ui.countUp(sys, last.sys, 0, "");
         Ui.countUp(dia, last.dia, 0, "");
         vc.addView(nums);
-        vc.addView(Ui.text(a, "mmHg" + (last.pulse > 0 ? "   ❤️ " + last.pulse + L.p(" نبضة/د", " bpm") : ""), 12.5f, p.muted));
+        vc.addView(Ui.text(a, (last.pulse > 0 ? "❤️ " + last.pulse + L.p(" نبضة/د", " bpm") + "  •  " : "") + "mmHg", 12.5f, p.muted));
         hr.addView(vc, Ui.lpw(1));
         LinearLayout rc = Ui.col(a);
         rc.setGravity(Gravity.END);
         rc.addView(pill(a, L.t(Health.BP_LABELS[lvl]), lc));
-        TextView when = Ui.text(a, Store.dateShort(last.t) + " • " + Store.clock(last.t), 11.5f, p.muted);
+        TextView when = Ui.text(a, Store.dateShort(last.t) + "\n" + Store.clock(last.t), 11.5f, p.muted);
         when.setPadding(0, Ui.dp(a, 6), 0, 0);
         rc.addView(when);
         hr.addView(rc);
@@ -772,20 +762,6 @@ final class HomeView {
             v.setText(String.format(java.util.Locale.US, "%,d", n));
             v.setTextColor(n >= 8000 ? p.good : p.accent);
         });
-        return t;
-    }
-
-    private static View adherenceTile(MainActivity a, Pal p, long now) {
-        LinearLayout t = simpleTile(a, p, L.p("📈 الالتزام بالأدوية", "📈 Adherence"));
-        ArrayList<Med> ms = new ArrayList<>();
-        for (Med m : Store.meds(a)) if (m.person.isEmpty()) ms.add(m);
-        int p7 = Care.adherencePct(ms, 7, now);
-        int col = p7 < 0 ? p.muted : p7 >= 90 ? p.good : p7 >= 70 ? p.warn : p.bad;
-        LinearLayout.LayoutParams vl = Ui.lp(Ui.WRAP, Ui.WRAP);
-        vl.topMargin = Ui.dp(a, 8);
-        t.addView(valueText(a, p7 < 0 ? "—" : p7 + "%", L.p("آخر 7 أيام", "last 7 days"), 24, col, p.muted), vl);
-        t.addView(Ui.text(a, p7 < 0 ? L.p("لا توجد جرعات بعد", "No doses yet") : p7 >= 90 ? L.p("ممتاز — استمر", "Excellent — keep it up") : L.p("حاول ألا تفوّت جرعاتك", "Try not to miss doses"), 11, p.muted));
-        t.setOnClickListener(x -> a.setTab(MainActivity.TAB_MEDS, true));
         return t;
     }
 

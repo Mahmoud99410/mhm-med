@@ -40,7 +40,7 @@ public class SettingsActivity extends BaseActivity {
 
     private void build() {
         LinearLayout col = scrollPage(null);
-        View[] h = Ui.header(this, p, L.t("الإعدادات"), L.t("MHM • الإصدار 17.0"), true);
+        View[] h = Ui.header(this, p, L.t("الإعدادات"), L.t("MHM • الإصدار 18.0"), true);
         col.addView(h[0]);
         LinearLayout body = Ui.col(this);
         LinearLayout.LayoutParams bl = Ui.lp(Ui.MATCH, Ui.WRAP);
@@ -100,6 +100,11 @@ public class SettingsActivity extends BaseActivity {
         ap.addView(Ui.label(this, p, L.t("الوضع")));
         ap.addView(Ui.segmented(this, p, new String[]{L.t("📱 حسب الهاتف"), L.t("☀️ فاتح"), L.t("🌙 داكن")}, Pal.mode(this), v -> {
             Store.prefs(this).edit().putInt("dark_mode", v).commit();
+            ui.postDelayed(this::recreate, 180);
+        }));
+        ap.addView(Ui.label(this, p, L.p("🔤 الخط", "🔤 Font")));
+        ap.addView(Ui.segmented(this, p, new String[]{L.p("خط التطبيق", "App font"), L.p("خط الهاتف", "Phone font")}, Ui.fontMode(this), v -> {
+            Store.prefs(this).edit().putInt("font", v).commit();
             ui.postDelayed(this::recreate, 180);
         }));
         ap.addView(Ui.label(this, p, "🌐 اللغة • Language"));

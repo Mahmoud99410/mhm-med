@@ -866,9 +866,13 @@ public class EditActivity extends BaseActivity implements OcrEngine.Listener {
             m.pauseWhenOut = pauseWhenOut;
             if (m.stockAlertMax != stockAlertMax) m.stockAlertCount = 0;
             m.stockAlertMax = stockAlertMax;
-            if (!wasStock || manualChanged || Math.abs(entered - Math.round(current * 2) / 2.0) > 1e-6) {
+            // a new schedule must not re-count the days already gone: keep the number shown and count on from here
+            Med old = isNew ? null : Store.med(this, m.id);
+            boolean useChanged = old == null || old.mode != m.mode || old.perDay != m.perDay || old.perDose != m.perDose || old.restMask != m.restMask
+                    || !java.util.Arrays.equals(old.slotTimes(), m.slotTimes());
+            if (!wasStock || manualChanged || useChanged || Math.abs(entered - Math.round(current * 2) / 2.0) > 1e-6) {
                 m.stockQty = entered;
-                m.stockAt = now;
+                m.stockEntered(now);
                 m.stockAlertedDay = 0;
                 m.stockAlertCount = 0;
             }

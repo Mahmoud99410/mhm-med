@@ -1,6 +1,7 @@
 package com.mahmoud.mhm;
 
 import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -18,196 +19,271 @@ public final class MedCard {
     final Pal p;
     final Med m;
     View root;
+    private FrameLayout ringBox;
     /** Small one-glance card (user setting "compact medicine cards"). */
     boolean compact;
     RingView ring;
     TextView badge, pct, caption, countdown, next;
 
-    MedCard(MainActivity a, Pal p, Med m) { this.a = a; this.p = p; this.m = m; }
+    MedCard(MainActivity a, Pal p, Med m) { this.a = a; this.p = p; this.m = m; x = zoomed(a, p); }
 
-    private int dp(float v) { return Ui.dp(a, v); }
+    /** Same as {@link #a} but scaled by the zoom: use it for views, and `a` for screens and dialogs. */
+    private final Context x;
 
-    /** Card size chosen on the medicines tab: 0 = list rows, 1 = small cards, 2 = large cards. */
-    static int sizeMode(android.content.Context c) {
-        android.content.SharedPreferences sp = Store.prefs(c);
-        if (sp.contains("meds_size")) return sp.getInt("meds_size", 0);
-        return 0;   // new default: the tidy list
+    private int dp(float v) { return Ui.dp(x, v); }
+
+    /** View chosen on the medicines tab (the numbers are saved, so they stay fixed). */
+    static final int V_LIST = 0, V_SMALL = 1, V_LARGE = 2, V_LINE = 3, V_GRID = 4;
+    static int sizeMode(Context c) { return Store.prefs(c).getInt("meds_size", V_LIST); }
+
+    /** Zoom of the medicines tab in percent. */
+    static final int ZOOM_MIN = 70, ZOOM_MAX = 150;
+    static int zoom(Context c) { return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Store.prefs(c).getInt("meds_zoom", 100))); }
+
+    /** A context whose dp and text sizes are scaled by the chosen zoom; everything built with it grows or shrinks together. */
+    static Context zoomed(MainActivity a, Pal p) {
+        int z = zoom(a);
+        if (z == 100) return a;
+        android.content.res.Configuration cfg = new android.content.res.Configuration(a.getResources().getConfiguration());
+        cfg.densityDpi = Math.round(cfg.densityDpi * z / 100f);
+        android.view.ContextThemeWrapper w = new android.view.ContextThemeWrapper(a, p.theme());
+        w.applyOverrideConfiguration(cfg);
+        return w;
     }
 
-    /**
-     * One slim row (list mode): picture, name, dose and what's next, a status line, and one action button.
-     * Tap to open the full card; drag ⠿ to reorder.
-     */
-    View buildRow(int index) {
-        long now = System.currentTimeMillis();
-        int[] mc = {Store.ui(m.color), Store.uiDark(m.color)};
-        int medAccent = p.night ? Pal.blend(mc[0], 0xFFFFFFFF, 0.25f) : mc[0];
-        LinearLayout r = Ui.row(a);
-        r.setTag(m.id);
-        r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(2), dp(8), dp(4), dp(8));
-        // drag handle
-        TextView h = Ui.bold(a, "⠿", 17, p.muted);
-        h.setGravity(Gravity.CENTER);
-        h.setOnTouchListener((v, e) -> {
-            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { a.startMedDrag(r); return true; }
+    private int accent() {
+        int c = Store.ui(m.color);
+        return p.night ? Pal.blend(c, 0xFFFFFFFF, 0.25f) : c;
+    }
+
+    /** The box photo, whole and on white, or a pill drawn in the medicine's colours. */
+    private View picture(int size, int radius) {
+        FrameLayout f = new FrameLayout(x);
+        android.graphics.Bitmap ph = Files.thumb(a, m.photo, Math.max(120, dp(size)));
+        if (ph != null) {
+            f.setBackground(Ui.roundedStroke(0xFFFFFFFF, dp(radius), Math.max(1, dp(1)), p.line));
+            f.setClipToOutline(true);
+            android.widget.ImageView iv = new android.widget.ImageView(x);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            iv.setImageBitmap(ph);
+            int pad = dp(3);
+            iv.setPadding(pad, pad, pad, pad);
+            f.addView(iv, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        } else {
+            int pc = Store.pal(m.color)[0];
+            f.setBackground(Ui.rounded(Store.isLight(pc) ? (p.night ? 0xFF2C3438 : 0xFFE6ECEB) : Pal.withAlpha(pc, p.night ? 0x40 : 0x2E), dp(radius)));
+            PillView pill = new PillView(x);
+            pill.setColors(m.color, m.color2);
+            f.addView(pill, new FrameLayout.LayoutParams(dp(size * 0.72f), dp(size * 0.72f), Gravity.CENTER));
+        }
+        f.setLayoutParams(Ui.lp(dp(size), dp(size)));
+        return f;
+    }
+
+    private int statusColor;
+
+    /** What matters now, in a few words; sets {@link #statusColor}. `brief` = one-line view. */
+    private String status(long now, boolean brief) {
+        if (RingService.isRinging(RingService.KIND_MED, m.id)) { statusColor = p.bad; return L.t("🔔 يرن الآن"); }
+        if (m.stockOut(now)) { statusColor = p.bad; return L.p("نفدت الكمية", "Out of stock"); }
+        if (!m.active) { statusColor = p.muted; return brief ? L.p("متوقف", "Off") : L.p("التذكير متوقف", "Reminders off"); }
+        if (m.finished()) { statusColor = p.good; return L.t("✓ مكتمل"); }
+        if (m.nextAt > 0) { statusColor = accent(); return Store.dayName(m.nextAt) + " " + Store.clock(m.nextAt); }
+        statusColor = p.muted;
+        return "";
+    }
+
+    /** "12 حبة • 6 أيام" or "" when the stock isn't tracked or is finished. */
+    private String stockShort(long now) {
+        if (!m.stockOn || m.stockOut(now)) return "";
+        int d = m.daysLeft(now);
+        return Ui.num(Math.round(m.remaining(now) * 2) / 2.0) + " " + L.t(m.unit) + (d < 0 ? "" : " • " + (d == 0 ? L.p("ينفد اليوم", "ends today") : Store.days(d)));
+    }
+
+    private TextView one(String s, float sp, int color, boolean bold) {
+        TextView t = bold ? Ui.bold(x, s, sp, color) : Ui.text(x, s, sp, color);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        return t;
+    }
+
+    private String title() { return (m.kind == Med.KIND_VITAMIN ? "🌿 " : "") + m.title(); }
+
+    /** The one round button of a row or tile: take / refill / start. */
+    private View action(int size, long now) {
+        TextView real = Ui.button(x, p, "");
+        bindTake(real, now);
+        char g = real.getText().length() > 0 ? real.getText().charAt(0) : '✓';
+        android.widget.ImageView b = Ui.iconButton(x, p, g == '↻' ? R.drawable.ic_refresh : g == '▶' ? R.drawable.ic_play : R.drawable.ic_check, size, real.getText().toString());
+        if (g == '✓') {
+            b.setBackground(Ui.ripple(Ui.gradient(Store.ui(m.color), Store.uiDark(m.color), GradientDrawable.Orientation.RIGHT_LEFT, dp(size / 2f)), 0x40FFFFFF));
+            b.setColorFilter(0xFFFFFFFF);
+        }
+        b.setAlpha(real.getAlpha());
+        b.setOnClickListener(v -> real.performClick());
+        return b;
+    }
+
+    private View handle(View row, int h) {
+        android.widget.ImageView v = Ui.icon(x, R.drawable.ic_drag, Pal.withAlpha(p.muted, 0x99), h);
+        v.setContentDescription(L.p("اسحب لترتيب الدواء", "Drag to reorder"));
+        v.setOnTouchListener((w, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) { a.startMedDrag(row); return true; }
             return false;
         });
-        r.addView(h, Ui.lp(dp(22), dp(40)));
-        // picture
-        FrameLayout icon = new FrameLayout(a);
-        int pc = Store.pal(m.color)[0];
-        icon.setBackground(Ui.rounded(Store.isLight(pc) ? (p.night ? 0xFF2C3438 : 0xFFE6ECEB) : Pal.withAlpha(pc, p.night ? 0x40 : 0x2E), dp(12)));
-        android.graphics.Bitmap ph = Files.thumb(a, m.photo, 120);
-        if (ph != null) {
-            icon.setClipToOutline(true);
-            android.widget.ImageView iv = new android.widget.ImageView(a);
-            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-            iv.setImageBitmap(ph);
-            icon.addView(iv, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        } else {
-            PillView pill = new PillView(a);
-            pill.setColors(m.color, m.color2);
-            icon.addView(pill, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
-        }
-        r.addView(icon, Ui.lp(dp(40), dp(40)));
-        // texts
-        LinearLayout tc = Ui.col(a);
-        TextView name = Ui.bold(a, (m.kind == Med.KIND_VITAMIN ? "🌿 " : "") + m.title(), 14.5f, p.ink);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        tc.addView(name);
-        boolean ringingNow = RingService.isRinging(RingService.KIND_MED, m.id);
-        String status;
-        int sc;
-        if (ringingNow) { status = L.t("🔔 يرن الآن"); sc = p.bad; }
-        else if (m.stockOn && m.stockOut(now)) { status = L.p("⛔ نفدت الكمية", "⛔ Out of stock"); sc = p.bad; }
-        else if (!m.active) { status = L.p("⏸ التذكير متوقف", "⏸ Reminders off"); sc = p.muted; }
-        else if (m.finished()) { status = L.t("✓ مكتمل"); sc = p.good; }
-        else if (m.nextAt > 0) { status = "⏰ " + Store.dayName(m.nextAt) + " " + Store.clock(m.nextAt); sc = medAccent; }
-        else { status = ""; sc = p.muted; }
-        String stock = "";
-        if (m.stockOn && !m.stockOut(now)) {
-            int d = m.daysLeft(now);
-            stock = "📦 " + Ui.num(Math.round(m.remaining(now) * 2) / 2.0) + (d >= 0 ? L.p(" • " + d + " يوم", " • " + d + "d") : "");
-        }
-        TextView st = Ui.text(a, (m.person.isEmpty() ? "" : "👤 " + m.person + "  •  ") + Store.doseText(m), 11.5f, p.muted);
-        st.setSingleLine(true);
-        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        tc.addView(st);
-        LinearLayout line = Ui.row(a);
-        if (!status.isEmpty()) {
-            TextView stv = Ui.bold(a, status, 11.5f, sc);
-            stv.setSingleLine(true);
-            line.addView(stv);
-        }
-        if (!stock.isEmpty()) {
-            boolean low = m.stockLow(now);
-            TextView sk = Ui.text(a, (status.isEmpty() ? "" : "   ") + stock + (low ? L.p(" ⚠️", " ⚠️") : ""), 11.5f, low ? p.bad : p.muted);
-            sk.setSingleLine(true);
-            sk.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            line.addView(sk, Ui.lpw(1));
-        }
-        if (line.getChildCount() > 0) tc.addView(line);
-        LinearLayout.LayoutParams tl = Ui.lpw(1);
-        tl.setMarginStart(dp(10));
-        r.addView(tc, tl);
-        // one action: take / refill / start
-        TextView act = Ui.roundIcon(a, p, "", 36);
-        bindTake(act, now);
-        String label = act.getText().toString();
-        act.setText(label.startsWith("↻") ? "↻" : label.startsWith("▶") ? "▶" : "✓");
-        act.setTextSize(15);
-        if (!label.startsWith("↻") && !label.startsWith("▶")) {
-            act.setBackground(Ui.ripple(Ui.gradient(mc[0], mc[1], GradientDrawable.Orientation.RIGHT_LEFT, dp(18)), 0x40FFFFFF));
-            act.setTextColor(0xFFFFFFFF);
-        }
-        r.addView(act, Ui.lp(dp(36), dp(36)));
+        v.setLayoutParams(Ui.lp(dp(22), dp(h)));
+        return v;
+    }
+
+    private View finishRow(View r, int index) {
+        r.setTag(m.id);
         r.setOnClickListener(v -> a.toggleExpanded(m.id));
         r.setOnLongClickListener(v -> { a.startMedDrag(r); return true; });
         Ui.pressable(r);
         if (Ui.motion) {
             r.setAlpha(0f);
             r.setTranslationY(dp(10));
-            r.animate().alpha(1f).translationY(0).setStartDelay(40L + index * 45L).setDuration(320).start();
+            r.animate().alpha(1f).translationY(0).setStartDelay(40L + Math.min(index, 10) * 45L).setDuration(320).start();
         }
         root = r;
         return r;
     }
 
+    /** Smallest view: everything on a single line. */
+    View buildLine(int index) {
+        long now = System.currentTimeMillis();
+        LinearLayout r = Ui.row(x);
+        r.setPadding(dp(2), dp(5), dp(4), dp(5));
+        r.addView(handle(r, 30));
+        r.addView(picture(28, 8));
+        LinearLayout.LayoutParams nl = Ui.lpw(1);
+        nl.setMarginStart(dp(8));
+        r.addView(one(title(), 13.5f, p.ink, true), nl);
+        String st = status(now, true);
+        LinearLayout.LayoutParams sl = Ui.lp(Ui.WRAP, Ui.WRAP);
+        sl.setMarginStart(dp(6));
+        sl.setMarginEnd(dp(8));
+        r.addView(one(st, 11.5f, statusColor, true), sl);
+        r.addView(action(30, now));
+        return finishRow(r, index);
+    }
+
+    /** List view: picture, name, dose, and a line with what's next and what's left. */
+    View buildRow(int index) {
+        long now = System.currentTimeMillis();
+        LinearLayout r = Ui.row(x);
+        r.setPadding(dp(2), dp(8), dp(4), dp(8));
+        r.addView(handle(r, 40));
+        r.addView(picture(44, 12));
+        LinearLayout tc = Ui.col(x);
+        tc.addView(one(title(), 15, p.ink, true));
+        tc.addView(one((m.person.isEmpty() ? "" : "👤 " + m.person + " • ") + Store.doseText(m), 12, p.muted, false));
+        tc.addView(statusLine(now));
+        LinearLayout.LayoutParams tl = Ui.lpw(1);
+        tl.setMarginStart(dp(10));
+        tl.setMarginEnd(dp(8));
+        r.addView(tc, tl);
+        r.addView(action(38, now));
+        return finishRow(r, index);
+    }
+
+    /** Status in its colour, then what's left (red when low). */
+    private View statusLine(long now) {
+        String st = status(now, false), sk = stockShort(now);
+        if (zoom(a) > 110 && !st.isEmpty() && !sk.isEmpty()) {      // enlarged: no room for both on one line
+            LinearLayout two = Ui.col(x);
+            two.addView(one(st, 12, statusColor, true));
+            two.addView(one(sk, 12, m.stockLow(now) ? p.bad : p.muted, false));
+            return two;
+        }
+        LinearLayout line = Ui.row(x);
+        if (!st.isEmpty()) line.addView(one(st, 12, statusColor, true));
+        if (!sk.isEmpty()) line.addView(one((st.isEmpty() ? "" : "  •  ") + sk, 12, m.stockLow(now) ? p.bad : p.muted, false), Ui.lpw(1));
+        return line;
+    }
+
+    /** Grid view: a tile with a larger picture. */
+    View buildTile(int index) {
+        long now = System.currentTimeMillis();
+        LinearLayout t = Ui.card(x, p);
+        t.setPadding(dp(10), dp(10), dp(10), dp(10));
+        LinearLayout top = Ui.row(x);
+        top.addView(picture(52, 14));
+        top.addView(new View(x), Ui.lpw(1));
+        top.addView(action(36, now));
+        t.addView(top);
+        Ui.add(t, one(title(), 14.5f, p.ink, true), 8);
+        t.addView(one((m.person.isEmpty() ? "" : "👤 " + m.person + " • ") + Store.doseText(m), 11.5f, p.muted, false));
+        String st = status(now, false);
+        Ui.add(t, one(st, 12, statusColor, true), 4);
+        String sk = stockShort(now);
+        t.addView(one(sk.isEmpty() ? " " : sk, 11.5f, m.stockLow(now) ? p.bad : p.muted, false));
+        return finishRow(t, index);
+    }
+
     View build(boolean expanded) {
-        compact = sizeMode(a) == 1 && !expanded;
-        LinearLayout card = Ui.card(a, p);
+        compact = sizeMode(a) == V_SMALL && !expanded;
+        LinearLayout card = Ui.card(x, p);
         if (compact) card.setPadding(dp(14), dp(12), dp(14), dp(12));
         root = card;
         int[] mc = {Store.ui(m.color), Store.uiDark(m.color)};
         int medAccent = p.night ? Pal.blend(mc[0], 0xFFFFFFFF, 0.25f) : mc[0];
 
         // ---- head ----
-        LinearLayout head = Ui.row(a);
-        FrameLayout icon = new FrameLayout(a);
-        int pc = Store.pal(m.color)[0];
-        icon.setBackground(Ui.rounded(Store.isLight(pc) ? (p.night ? 0xFF2C3438 : 0xFFE6ECEB) : Pal.withAlpha(pc, p.night ? 0x40 : 0x2E), dp(16)));
-        android.graphics.Bitmap ph = Files.thumb(a, m.photo, 200);
-        if (ph != null) {
-            icon.setClipToOutline(true);
-            android.widget.ImageView iv = new android.widget.ImageView(a);
-            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-            iv.setImageBitmap(ph);
-            icon.addView(iv, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-            icon.setOnClickListener(v -> a.startActivity(new Intent(a, PhotoActivity.class).putExtra(PhotoActivity.EXTRA_FILE, m.photo)
-                    .putExtra(PhotoActivity.EXTRA_TITLE, m.title()).putExtra(PhotoActivity.EXTRA_EDITABLE, false)));
-        } else {
-            PillView pill = new PillView(a);
-            pill.setColors(m.color, m.color2);
-            icon.addView(pill, new FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER));
-        }
-        head.addView(icon, Ui.lp(dp(compact ? 42 : 52), dp(compact ? 42 : 52)));
-        LinearLayout tc = Ui.col(a);
-        TextView name = Ui.bold(a, (m.kind == Med.KIND_VITAMIN ? "🌿 " : "") + m.title(), compact ? 15.5f : 17.5f, p.ink);
+        LinearLayout head = Ui.row(x);
+        View icon = picture(compact ? 44 : 56, compact ? 12 : 16);
+        if (Files.exists(a, m.photo)) icon.setOnClickListener(v -> a.startActivity(new Intent(a, PhotoActivity.class).putExtra(PhotoActivity.EXTRA_FILE, m.photo)
+                .putExtra(PhotoActivity.EXTRA_TITLE, m.title()).putExtra(PhotoActivity.EXTRA_EDITABLE, false)));
+        head.addView(icon);
+        LinearLayout tc = Ui.col(x);
+        TextView name = Ui.bold(x, (m.kind == Med.KIND_VITAMIN ? "🌿 " : "") + m.title(), compact ? 15.5f : 17.5f, p.ink);
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         tc.addView(name);
-        if (!m.generic.isEmpty() && !compact) tc.addView(Ui.text(a, m.generic, 12, p.muted));
-        tc.addView(Ui.text(a, (m.person.isEmpty() ? "" : "👤 " + m.person + " • ") + Store.doseText(m), compact ? 12 : 13, medAccent));
-        if (!compact) tc.addView(Ui.text(a, Store.schedLabel(m), 12.5f, p.muted));
+        if (!m.generic.isEmpty() && !compact) tc.addView(Ui.text(x, m.generic, 12, p.muted));
+        tc.addView(Ui.text(x, (m.person.isEmpty() ? "" : "👤 " + m.person + " • ") + Store.doseText(m), compact ? 12 : 13, medAccent));
+        if (!compact) tc.addView(Ui.text(x, Store.schedLabel(m), 12.5f, p.muted));
         LinearLayout.LayoutParams tl = Ui.lpw(1);
         tl.setMarginStart(dp(12));
         head.addView(tc, tl);
-        badge = Ui.bold(a, "", 11.5f, p.ink);
+        badge = Ui.bold(x, "", 11.5f, p.ink);
         badge.setPadding(dp(10), dp(4), dp(10), dp(4));
-        head.addView(badge);
+        LinearLayout.LayoutParams bgl = Ui.lp(Ui.WRAP, Ui.WRAP);
+        bgl.setMarginStart(dp(8));
+        head.addView(badge, bgl);
         card.addView(head);
 
         // ---- countdown ----
-        LinearLayout body = Ui.row(a);
-        FrameLayout rf = new FrameLayout(a);
-        ring = new RingView(a);
+        LinearLayout body = Ui.row(x);
+        FrameLayout rf = new FrameLayout(x);
+        ring = new RingView(x);
         ring.setColors(medAccent, mc[1], Pal.withAlpha(mc[0], p.night ? 0x33 : 0x22));
         rf.addView(ring, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        pct = Ui.bold(a, "", 12.5f, p.ink);
+        pct = Ui.bold(x, "", 12.5f, p.ink);
         rf.addView(pct, new FrameLayout.LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
-        body.addView(rf, Ui.lp(dp(compact ? 46 : 76), dp(compact ? 46 : 76)));
-        if (compact) pct.setTextSize(10);
-        LinearLayout cc = Ui.col(a);
-        caption = Ui.text(a, "", 12.5f, p.muted);
-        countdown = Ui.text(a, "", 28, p.ink);
-        countdown.setTypeface(android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL));
+        ringBox = rf;
+        body.addView(rf, Ui.lp(dp(compact ? 40 : 76), dp(compact ? 40 : 76)));
+        if (compact) pct.setTextSize(9);
+        LinearLayout cc = Ui.col(x);
+        caption = Ui.text(x, "", 12.5f, p.muted);
+        countdown = Ui.text(x, "", 28, p.ink);
         countdown.setTextDirection(View.TEXT_DIRECTION_LTR);
         countdown.setGravity(Gravity.START);
-        next = Ui.bold(a, "", 13.5f, medAccent);
+        next = Ui.bold(x, "", 13.5f, medAccent);
         cc.addView(caption);
         cc.addView(countdown);
         cc.addView(next);
         LinearLayout.LayoutParams cl = Ui.lpw(1);
-        cl.setMarginStart(dp(14));
+        cl.setMarginStart(dp(compact ? 0 : 14));
+        cl.setMarginEnd(dp(compact ? 8 : 0));
         body.addView(cc, cl);
+        if (compact) ((LinearLayout.LayoutParams) rf.getLayoutParams()).setMarginEnd(dp(10));
         long now = System.currentTimeMillis();
         if (compact) {
             caption.setVisibility(View.GONE);
             countdown.setTextSize(19);
             cc.setGravity(Gravity.CENTER_VERTICAL);
-            TextView take = Ui.button(a, p, "");
+            TextView take = Ui.button(x, p, "");
             take.setBackground(Ui.ripple(Ui.gradient(mc[0], mc[1], GradientDrawable.Orientation.RIGHT_LEFT, dp(14)), 0x40FFFFFF));
             take.setTextSize(13);
             take.setMinHeight(dp(40));
@@ -216,14 +292,14 @@ public final class MedCard {
             String tl0 = take.getText().toString();
             if (tl0.length() > 14) take.setText(tl0.startsWith("↻") ? L.p("↻ جدّدت", "↻ Refill") : tl0.startsWith("▶") ? L.p("▶ بدء", "▶ Start") : "✓");
             body.addView(take, Ui.lp(Ui.WRAP, dp(40)));
-            TextView ex = Ui.roundIcon(a, p, "⌄", 40);
+            View ex = Ui.iconButton(x, p, R.drawable.ic_down, 40, L.p("التفاصيل", "Details"));
             ex.setOnClickListener(v -> a.toggleExpanded(m.id));
             LinearLayout.LayoutParams el = Ui.lp(dp(40), dp(40));
             el.setMarginStart(dp(6));
             body.addView(ex, el);
             Ui.add(card, body, 8);
-            if (m.stockOn && m.stockOut(now)) Ui.add(card, Ui.bold(a, L.p("⛔ نفدت الكمية — لا يوجد مخزون", "⛔ Out of stock"), 12, p.bad), 6);
-            else if (m.stockOn && m.stockLow(now)) Ui.add(card, Ui.bold(a, L.p("⚠️ قارب على النفاد", "⚠️ Running low") + (m.daysLeft(now) >= 0 ? L.p(" — يكفي ", " — lasts ") + Store.days(m.daysLeft(now)) : ""), 12, p.bad), 6);
+            if (m.stockOut(now)) Ui.add(card, Ui.bold(x, L.p("⛔ نفدت الكمية — لا يوجد مخزون", "⛔ Out of stock"), 12, p.bad), 8);
+            else if (m.stockOn) Ui.add(card, Ui.bold(x, (m.stockLow(now) ? L.p("⚠️ قارب على النفاد — ", "⚠️ Running low — ") : "📦 ") + stockShort(now), 12, m.stockLow(now) ? p.bad : p.muted), 8);
             card.setOnClickListener(v -> a.toggleExpanded(m.id));
             tick(now);
             return card;
@@ -234,26 +310,26 @@ public final class MedCard {
         if (m.stockOn) Ui.add(card, stockBox(now), 12);
         if (m.refillOn && m.refillY > 0) Ui.add(card, refillBox(now), 8);
         if (m.restMask != 0 && m.mode != Med.MODE_PERIODIC) {
-            TextView rest = Ui.text(a, L.t("😌 أيام الاستراحة: ") + Store.restLabel(m.restMask) + (m.isRestDay(now) ? L.t(" — اليوم استراحة") : ""), 12.5f, p.muted);
+            TextView rest = Ui.text(x, L.t("😌 أيام الاستراحة: ") + Store.restLabel(m.restMask) + (m.isRestDay(now) ? L.t(" — اليوم استراحة") : ""), 12.5f, p.muted);
             Ui.add(card, rest, 8);
         }
-        if (!m.notes.isEmpty()) Ui.add(card, Ui.text(a, "📝 " + L.t(m.notes), 12.5f, p.muted), 6);
+        if (!m.notes.isEmpty()) Ui.add(card, Ui.text(x, "📝 " + L.t(m.notes), 12.5f, p.muted), 6);
 
         // ---- actions ----
-        LinearLayout act = Ui.row(a);
-        TextView take = Ui.button(a, p, "");
+        LinearLayout act = Ui.row(x);
+        TextView take = Ui.button(x, p, "");
         take.setBackground(Ui.ripple(Ui.gradient(mc[0], mc[1], GradientDrawable.Orientation.RIGHT_LEFT, dp(16)), 0x40FFFFFF));
         take.setTextSize(14);
         take.setMinHeight(dp(46));
         bindTake(take, now);
         act.addView(take, Ui.lpw(1));
-        TextView tog = Ui.roundIcon(a, p, m.active ? "⏸" : "▶", 46);
+        View tog = Ui.iconButton(x, p, m.active ? R.drawable.ic_pause : R.drawable.ic_play, 46, m.active ? L.p("إيقاف التذكير", "Pause reminders") : L.p("تشغيل التذكير", "Start reminders"));
         tog.setOnClickListener(v -> { if (m.active) confirmStop(); else startFlow(); });
         act.addView(gapped(tog));
-        TextView ed = Ui.roundIcon(a, p, "✎", 46);
+        View ed = Ui.iconButton(x, p, R.drawable.ic_edit, 46, L.t("تعديل"));
         ed.setOnClickListener(v -> a.startActivity(new Intent(a, EditActivity.class).putExtra(EditActivity.EXTRA_ID, m.id)));
         act.addView(gapped(ed));
-        TextView ex = Ui.roundIcon(a, p, expanded ? "⌃" : "⌄", 46);
+        View ex = Ui.iconButton(x, p, expanded ? R.drawable.ic_up : R.drawable.ic_down, 46, L.p("التفاصيل", "Details"));
         ex.setOnClickListener(v -> a.toggleExpanded(m.id));
         act.addView(gapped(ex));
         Ui.add(card, act, 14);
@@ -274,17 +350,17 @@ public final class MedCard {
     private View stockBox(long now) {
         boolean low = m.stockLow(now), noStock = m.stockOut(now);
         int tone = low || noStock ? p.bad : p.good;
-        LinearLayout box = Ui.tinted(a, Pal.withAlpha(tone, p.night ? 0x26 : 0x16), 16);
-        LinearLayout r1 = Ui.row(a);
+        LinearLayout box = Ui.tinted(x, Pal.withAlpha(tone, p.night ? 0x26 : 0x16), 16);
+        LinearLayout r1 = Ui.row(x);
         double left = m.remaining(now);
-        TextView t = Ui.bold(a, noStock ? L.p("⛔ نفدت الكمية", "⛔ Out of stock") + (left > 0 ? " (" + Ui.num(left) + " " + L.t(m.unit) + ")" : "")
+        TextView t = Ui.bold(x, noStock ? L.p("⛔ نفدت الكمية", "⛔ Out of stock") + (left > 0 ? " (" + Ui.num(left) + " " + L.t(m.unit) + ")" : "")
                 : (low ? "⚠️ " : "📦 ") + L.t("المتبقي: ") + Ui.num(left) + " " + L.t(m.unit), 14, low || noStock ? p.bad : p.ink);
         r1.addView(t, Ui.lpw(1));
-        TextView refill = Ui.ghost(a, p, L.t("↻ تجديد"));
+        TextView refill = Ui.ghost(x, p, L.t("↻ تجديد"));
         refill.setMinHeight(dp(36));
         refill.setTextSize(13);
         refill.setOnClickListener(v -> refillDialog(a, p, m, a::refresh));
-        TextView log = Ui.ghost(a, p, m.stockManual ? L.p("＋ سجّل كمية", "＋ Log amount") : L.p("➕ جرعة إضافية", "➕ Extra dose"));
+        TextView log = Ui.ghost(x, p, m.stockManual ? L.p("＋ سجّل كمية", "＋ Log amount") : L.p("➕ جرعة إضافية", "➕ Extra dose"));
         log.setMinHeight(dp(36));
         log.setTextSize(13);
         log.setOnClickListener(v -> intakeDialog(a, p, m, a::refresh));
@@ -295,16 +371,16 @@ public final class MedCard {
         box.addView(r1);
         if (m.stockManual) {
             double td = m.intakeToday(now);
-            TextView tt = Ui.text(a, "✍️ " + L.p("عدّ يدوي • اليوم: ", "Manual count • today: ") + Ui.num(td) + " " + L.t(m.unit), 12, p.muted);
+            TextView tt = Ui.text(x, "✍️ " + L.p("عدّ يدوي • اليوم: ", "Manual count • today: ") + Ui.num(td) + " " + L.t(m.unit), 12, p.muted);
             tt.setPadding(0, dp(4), 0, 0);
             box.addView(tt);
         }
         // bar
         double full = Math.max(m.refillQty, Math.max(m.stockQty, 1));
         float frac = (float) Math.max(0, Math.min(1, left / full));
-        FrameLayout bar = new FrameLayout(a);
+        FrameLayout bar = new FrameLayout(x);
         bar.setBackground(Ui.rounded(Pal.withAlpha(tone, 0x30), dp(6)));
-        View fill = new View(a);
+        View fill = new View(x);
         fill.setBackground(Ui.rounded(tone, dp(6)));
         bar.addView(fill, new FrameLayout.LayoutParams(0, Ui.MATCH));
         LinearLayout.LayoutParams bl = Ui.lp(Ui.MATCH, dp(8));
@@ -327,7 +403,7 @@ public final class MedCard {
         else if (d == 0) info = L.t("ينفد اليوم — جدّد الدواء");
         else info = L.t("يكفي ") + Store.days(d) + L.t(" (حتى ") + Store.dateShort(out) + ")" + (low ? L.t(" — اقترب موعد التجديد") : "");
         if (!info.isEmpty()) {
-            TextView it = Ui.text(a, info, 12.5f, low ? p.bad : p.muted);
+            TextView it = Ui.text(x, info, 12.5f, low ? p.bad : p.muted);
             it.setPadding(0, dp(6), 0, 0);
             box.addView(it);
         }
@@ -338,14 +414,14 @@ public final class MedCard {
         int d = m.refillDaysLeft(now);
         boolean due = m.refillDue(now);
         int tone = due ? (d < 0 ? p.bad : p.warn) : p.info;
-        LinearLayout box = Ui.tinted(a, Pal.withAlpha(tone, p.night ? 0x26 : 0x14), 16);
-        LinearLayout r = Ui.row(a);
+        LinearLayout box = Ui.tinted(x, Pal.withAlpha(tone, p.night ? 0x26 : 0x14), 16);
+        LinearLayout r = Ui.row(x);
         String when = d < 0 ? L.t("تأخّر ") + Store.days(-d) : d == 0 ? L.t("اليوم") : L.t("بعد ") + Store.days(d);
-        LinearLayout tc = Ui.col(a);
-        tc.addView(Ui.bold(a, L.t("🗓 موعد إحضار الدواء: ") + when, 13.5f, due ? tone : p.ink));
-        tc.addView(Ui.text(a, Store.dateLong(m.refillDate()) + (m.refillEvery > 0 ? L.t(" • يتكرر") : ""), 12, p.muted));
+        LinearLayout tc = Ui.col(x);
+        tc.addView(Ui.bold(x, L.t("🗓 موعد إحضار الدواء: ") + when, 13.5f, due ? tone : p.ink));
+        tc.addView(Ui.text(x, Store.dateLong(m.refillDate()) + (m.refillEvery > 0 ? L.t(" • يتكرر") : ""), 12, p.muted));
         r.addView(tc, Ui.lpw(1));
-        TextView done = Ui.ghost(a, p, L.t("✓ أحضرته"));
+        TextView done = Ui.ghost(x, p, L.t("✓ أحضرته"));
         done.setMinHeight(dp(36));
         done.setTextSize(13);
         done.setOnClickListener(v -> {
@@ -445,7 +521,7 @@ public final class MedCard {
                     if (amount > 0) fresh.refillQty = amount;
                     Store.saveMed(a, fresh);
                     long n = System.currentTimeMillis();
-                    Ui.toast(a, L.t("✓ تم التجديد — المتبقي ") + Ui.num(fresh.remaining(n)) + " " + fresh.unit
+                    Ui.toast(a, L.t("✓ تم التجديد — المتبقي ") + Ui.num(fresh.remaining(n)) + " " + L.t(fresh.unit)
                             + (fresh.daysLeft(n) > 0 ? L.t(" ويكفي ") + Store.days(fresh.daysLeft(n)) : ""));
                     done.run();
                 })
@@ -563,19 +639,14 @@ public final class MedCard {
         else if (m.isRestDay(now) && m.mode == Med.MODE_DAILY) badge(badge, L.t("😌 استراحة"), Pal.withAlpha(p.info, 0x22), p.info);
         else badge(badge, L.t("● نشط"), Pal.withAlpha(mc[0], 0x22), p.night ? Pal.blend(mc[0], 0xFFFFFFFF, 0.3f) : mc[1]);
 
-        if (outPaused) {
-            ring.setProgress(0);
-            pct.setText("⛔");
-            caption.setText(L.p("لا يوجد مخزون", "No stock left"));
-            countdown.setTextSize(compact ? 15 : 20);
-            countdown.setText(L.p("التذكير متوقف", "Reminders paused"));
-            next.setText(L.p("جدّد الكمية ليعود التذكير", "Refill to resume reminders"));
-        } else if (!m.active) {
-            ring.setProgress(0);
-            pct.setText("");
-            caption.setText(L.t("التذكير متوقف"));
-            countdown.setText("--:--");
-            next.setText(L.t("اضغط «بدء التذكير» للتشغيل"));
+        boolean noStock = !ringingNow && m.stockOut(now);
+        boolean idle = noStock && (outPaused || !m.active) || !m.active;
+        ringBox.setVisibility(idle ? View.GONE : View.VISIBLE);           // nothing to count down: just say why
+        countdown.setVisibility(idle ? View.GONE : View.VISIBLE);
+        if (idle) {
+            caption.setText(noStock ? L.p("لا يوجد مخزون", "No stock left") : L.t("التذكير متوقف"));
+            next.setText(noStock ? (outPaused ? L.p("جدّد الكمية ليعود التذكير", "Refill to resume reminders") : L.p("جدّد الكمية بعد شرائه", "Refill after buying it"))
+                    : L.t("اضغط «بدء التذكير» للتشغيل"));
         } else if (m.finished()) {
             ring.setProgress(1);
             pct.setText("✓");
@@ -615,13 +686,13 @@ public final class MedCard {
 
     // ---------------- schedule (expanded) ----------------
     private View schedule(long now) {
-        LinearLayout box = Ui.col(a);
-        View div = new View(a);
+        LinearLayout box = Ui.col(x);
+        View div = new View(x);
         div.setBackgroundColor(p.line);
         box.addView(div, Ui.lp(Ui.MATCH, dp(1)));
         int[] mc = {Store.ui(m.color), Store.uiDark(m.color)};
         if (m.isCalendar()) {
-            box.addView(Ui.sectionTitle(a, p, L.t("آخر الجرعات")));
+            box.addView(Ui.sectionTitle(x, p, L.t("آخر الجرعات")));
             if (m.log.isEmpty()) row(box, mc, 0, L.t("لم تُسجَّل جرعات بعد"), "", "");
             for (int i = m.log.size() - 1; i >= 0 && i >= m.log.size() - 7; i--) {
                 Med.Entry e = m.log.get(i);
@@ -635,7 +706,7 @@ public final class MedCard {
                 row(box, mc, 0, Store.dateShort(n3), Store.clock(n3), "");
             }
         } else {
-            box.addView(Ui.sectionTitle(a, p, L.t("جدول اليوم")));
+            box.addView(Ui.sectionTitle(x, p, L.t("جدول اليوم")));
             for (Med.Entry e : m.log) {
                 String sub = e.s == Med.TAKEN ? (e.a != e.t ? L.t("أُخذت ") + Store.clock(e.a) : L.t("أُخذت")) : e.s == Med.MISSED ? L.t("لم تُؤكَّد") : L.t("بانتظارك");
                 row(box, mc, e.s == Med.TAKEN ? 1 : e.s == Med.MISSED ? 3 : 2, e.k == 0 ? L.t("الجرعة الأولى") : L.t("التنبيه ") + e.k, Store.clock(e.t), sub);
@@ -646,13 +717,13 @@ public final class MedCard {
                 row(box, mc, k == m.nextK ? 2 : 0, k == 0 ? L.t("الجرعة الأولى") : L.t("التنبيه ") + k, Store.clock(t), k == m.nextK ? L.t("التالية") : "");
             }
             if (m.active && m.resync && !m.finished()) {
-                TextView h = Ui.text(a, L.t("المواعيد القادمة تتحرك تلقائياً حسب وقت أخذك للجرعة."), 12, p.muted);
+                TextView h = Ui.text(x, L.t("المواعيد القادمة تتحرك تلقائياً حسب وقت أخذك للجرعة."), 12, p.muted);
                 h.setPadding(dp(4), dp(6), dp(4), 0);
                 box.addView(h);
             }
         }
         // extra doses (automatic counting) / every logged dose (manual counting)
-        box.addView(Ui.sectionTitle(a, p, m.stockManual ? L.p("الكميات المسجّلة", "Logged amounts") : L.p("الجرعات الإضافية", "Extra doses")));
+        box.addView(Ui.sectionTitle(x, p, m.stockManual ? L.p("الكميات المسجّلة", "Logged amounts") : L.p("الجرعات الإضافية", "Extra doses")));
         if (m.intakes.isEmpty()) row(box, mc, 0, m.stockManual ? L.p("لم تسجّل شيئاً بعد", "Nothing logged yet") : L.p("لا توجد جرعات إضافية", "No extra doses"), "", "");
         for (int i = m.intakes.size() - 1; i >= 0 && i >= m.intakes.size() - 5; i--) {
             long[] e = m.intakes.get(i);
@@ -661,18 +732,18 @@ public final class MedCard {
                     Store.clock(e[0]), (q > 0 && !m.stockManual ? "+" : "") + Ui.num(q) + " " + L.t(m.unit)
                             + (m.stockManual ? "" : q < 0 ? L.p(" (أقل من المعتاد)", " (less than usual)") : L.p(" جرعة إضافية", " extra")));
         }
-        TextView extra = Ui.ghost(a, p, m.stockManual ? L.p("✍️ سجّل كمية أخذتها", "✍️ Log an amount") : L.p("➕ أخذت جرعة إضافية", "➕ I took an extra dose"));
+        TextView extra = Ui.ghost(x, p, m.stockManual ? L.p("✍️ سجّل كمية أخذتها", "✍️ Log an amount") : L.p("➕ أخذت جرعة إضافية", "➕ I took an extra dose"));
         extra.setTextSize(13);
         extra.setOnClickListener(v -> intakeDialog(a, p, m, a::refresh));
         Ui.add(box, extra, 8);
-        LinearLayout r = Ui.row(a);
+        LinearLayout r = Ui.row(x);
         if (m.active) {
-            TextView fix = Ui.ghost(a, p, L.t("🕒 أخذتها في وقت آخر…"));
+            TextView fix = Ui.ghost(x, p, L.t("🕒 أخذتها في وقت آخر…"));
             fix.setTextSize(13);
             fix.setOnClickListener(v -> fixLastDose());
             r.addView(fix, Ui.lpw(1));
         }
-        TextView test = Ui.ghost(a, p, L.t("🔔 تجربة النغمة"));
+        TextView test = Ui.ghost(x, p, L.t("🔔 تجربة النغمة"));
         test.setTextSize(13);
         test.setOnClickListener(v -> RingService.ring(a, RingService.KIND_MED, m.id, false, true));
         LinearLayout.LayoutParams tl = Ui.lpw(1);
@@ -684,22 +755,22 @@ public final class MedCard {
 
     /** state: 0 future, 1 taken, 2 next/pending, 3 missed */
     private void row(LinearLayout box, int[] mc, int state, String label, String time, String sub) {
-        LinearLayout row = Ui.row(a);
+        LinearLayout row = Ui.row(x);
         row.setPadding(dp(10), dp(6), dp(10), dp(6));
         row.setBackground(state == 2 ? Ui.rounded(Pal.withAlpha(mc[0], 0x1F), dp(12)) : null);
-        TextView dot = Ui.bold(a, state == 1 ? "✓" : state == 2 ? "●" : state == 3 ? "!" : "", 11, 0xFFFFFFFF);
+        TextView dot = Ui.bold(x, state == 1 ? "✓" : state == 2 ? "●" : state == 3 ? "!" : "", 11, 0xFFFFFFFF);
         dot.setGravity(Gravity.CENTER);
         GradientDrawable d = Ui.oval(state == 1 ? mc[0] : state == 2 ? mc[1] : state == 3 ? p.bad : 0x00000000);
         if (state == 0) d.setStroke(dp(2), p.line);
         dot.setBackground(d);
         row.addView(dot, Ui.lp(dp(22), dp(22)));
-        LinearLayout tx = Ui.col(a);
-        tx.addView(Ui.text(a, label, 14, state == 1 ? p.muted : p.ink));
-        if (!sub.isEmpty()) tx.addView(Ui.text(a, sub, 11.5f, state == 3 ? p.bad : p.muted));
+        LinearLayout tx = Ui.col(x);
+        tx.addView(Ui.text(x, label, 14, state == 1 ? p.muted : p.ink));
+        if (!sub.isEmpty()) tx.addView(Ui.text(x, sub, 11.5f, state == 3 ? p.bad : p.muted));
         LinearLayout.LayoutParams l = Ui.lpw(1);
         l.setMarginStart(dp(10));
         row.addView(tx, l);
-        row.addView(Ui.text(a, time, 14, state == 2 ? (p.night ? p.ink : mc[1]) : p.muted));
+        row.addView(Ui.text(x, time, 14, state == 2 ? (p.night ? p.ink : mc[1]) : p.muted));
         box.addView(row);
     }
 

@@ -95,7 +95,7 @@ public class GlassesActivity extends BaseActivity implements OcrEngine.Listener 
         tc.addView(Ui.bold(this, current ? L.p("الوصفة الحالية", "Current prescription") : L.p("وصفة", "Prescription"), 16, p.ink));
         tc.addView(Ui.text(this, "📅 " + Store.dateLong(rx.date) + (rx.doctor.isEmpty() ? "" : " • " + rx.doctor), 12.5f, p.muted));
         top.addView(tc, Ui.lpw(1));
-        TextView ed = Ui.roundIcon(this, p, "✎", 40);
+        View ed = Ui.iconButton(this, p, R.drawable.ic_edit, 40, L.t("تعديل"));
         ed.setOnClickListener(v -> startEdit(rx));
         top.addView(ed);
         c.addView(top);

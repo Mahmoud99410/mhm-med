@@ -64,6 +64,8 @@ public final class Med {
     // ---- stock ----
     public boolean stockOn = false;
     public double stockQty = 0;     // amount on the refill day
+    /** Doses of the refill day whose time was still to come but which were already taken before the refill. */
+    public int stockSkip = 0;
     public long stockAt = 0;        // refill day (any time on that day)
     public double refillQty = 30;   // usual amount bought (e.g. monthly)
     public double perDay = 1;       // units used per (non-rest) day
@@ -475,17 +477,35 @@ public final class Med {
         return n == 0 ? 0 : perDay / n;
     }
 
+    /** Call when the stock count is (re)entered at `now`. */
+    public void stockEntered(long now) {
+        stockAt = now;
+        stockSkip = 0;
+        if (stockManual || mode == MODE_PERIODIC) return;
+        long day = dayStart(now);
+        int passed = 0, open = 0, taken = 0;
+        for (int s : slotTimes()) if (at(day, s) <= now) passed++; else open++;
+        for (Entry e : log) if (e.s == TAKEN && e.a >= day && e.a <= now) taken++;
+        stockSkip = Math.max(0, Math.min(open, taken - passed));
+    }
+
+    /** Dose times of `day` that use the stock (those after it was entered, minus any taken before that). */
+    private int openSlots(long day) {
+        int n = 0;
+        for (int s : slotTimes()) if (at(day, s) > stockAt) n++;
+        return day == dayStart(stockAt) ? Math.max(0, n - stockSkip) : n;
+    }
+
     /** Dose times of today (after the stock was entered) already used: passed, or confirmed early with «Taken». */
     private int usedSlotsToday(long now) {
         long today = dayStart(now);
         if (isRestDay(today + 12 * 60 * MIN)) return 0;
-        int passed = 0, open = 0;
+        int passed = 0, open = openSlots(today);
         for (int s : slotTimes()) {
             long t = at(today, s);
-            if (t <= stockAt) continue;
-            open++;
-            if (t <= now) passed++;
+            if (t > stockAt && t <= now) passed++;
         }
+        if (today == dayStart(stockAt)) passed = Math.max(0, passed - stockSkip);
         int taken = 0;
         long from = Math.max(stockAt, today);
         for (Entry e : log) if (e.s == TAKEN && e.a > from && e.a <= now) taken++;
@@ -518,7 +538,7 @@ public final class Med {
         int used = 0;
         for (long d = from; d < today; d = addDays(d, 1)) {
             if (isRestDay(d + 12 * 60 * MIN)) continue;
-            for (int s : slots) if (at(d, s) > stockAt) used++;
+            used += openSlots(d);
         }
         used += usedSlotsToday(now);
         return used * (perDay / slots.length) + extra;
@@ -541,6 +561,7 @@ public final class Med {
         } else used = useDaysBetween(from, today) * perDay;
         stockQty = Math.max(0, stockQty - used);
         stockAt = today;
+        stockSkip = 0;
     }
 
     /** Units left right now. */
@@ -578,8 +599,7 @@ public final class Med {
         double each = perDay / slots.length;
         // what today still needs
         if (!isRestDay(today + 12 * 60 * MIN)) {
-            int open = 0;
-            for (int s : slots) if (at(today, s) > stockAt) open++;
+            int open = openSlots(today);
             for (int i = usedSlotsToday(now); i < open; i++) {
                 if (left + 1e-9 < each) return today;
                 left -= each;
@@ -596,7 +616,6 @@ public final class Med {
         return 0;
     }
 
-    /** Whole days from today until the run-out day (0 = runs out today), -1 if unknown. */
     /**
      * How many days the stock still covers, counting today only if a dose of today is still to come.
      * Example: 6 pills, 2 a day, today's dose already taken -> 3 (tomorrow and the two days after).
@@ -627,9 +646,7 @@ public final class Med {
             return t > now && dayStart(t) == today;
         }
         if (isRestDay(today + 12 * 60 * MIN)) return false;
-        int open = 0;
-        for (int s : slotTimes()) if (at(today, s) > stockAt) open++;
-        return usedSlotsToday(now) < open;
+        return usedSlotsToday(now) < openSlots(today);
     }
 
     public boolean stockLow(long now) {
@@ -690,7 +707,7 @@ public final class Med {
     public void refill(double amount, boolean addToRemaining, long now) {
         double base = addToRemaining ? remaining(now) : 0;
         stockQty = base + amount;
-        stockAt = now;
+        stockEntered(now);
         stockOn = true;
         stockAlertedDay = 0;
         stockAlertCount = 0;

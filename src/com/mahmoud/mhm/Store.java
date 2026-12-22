@@ -471,6 +471,7 @@ public final class Store {
         for (long[] e : m.intakes) in.put(new JSONArray().put(e[0]).put(e[1]));
         o.put("intakes", in);
         o.put("stockTimes", m.stockTimes);
+        o.put("stockSkip", m.stockSkip);
         o.put("pauseOut", m.pauseWhenOut).put("stockAlertMax", m.stockAlertMax).put("stockAlertCount", m.stockAlertCount);
         o.put("sv", 12);
         return o;
@@ -522,6 +523,7 @@ public final class Store {
             if (e != null) m.intakes.add(new long[]{e.optLong(0), e.optLong(1)});
         }
         m.stockTimes = o.optString("stockTimes", "");
+        m.stockSkip = o.optInt("stockSkip", 0);
         m.pauseWhenOut = o.optBoolean("pauseOut", true);
         m.stockAlertMax = o.optInt("stockAlertMax", -1);
         m.stockAlertCount = o.optInt("stockAlertCount", 0);
@@ -670,6 +672,15 @@ public final class Store {
         if (n == 1) return "يوم واحد";
         if (n == 2) return "يومان";
         return n <= 10 ? n + " أيام" : n + " يوماً";
+    }
+
+    /** Arabic counting: 1 "دواء واحد", 2 "دواءان", 3–10 "٣ أدوية", 11+ "١١ دواءً". */
+    public static String count(int n, String one, String two, String few, String many, String enOne, String enMany) {
+        if (L.en()) return n + " " + (n == 1 ? enOne : enMany);
+        if (n == 1) return one;
+        if (n == 2) return two;
+        int r = n % 100;
+        return n + " " + (n == 0 || (r >= 3 && r <= 10) ? few : many);
     }
 
     public static String periodWords(int n, int unit) {
